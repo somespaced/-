@@ -1,0 +1,128 @@
+<!-- resources.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🛠️ Resources</title>
+    <link rel="stylesheet" href="CSS/style.css" type="text/css" />
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="Media/Images/Square44x44Logo.targetsize-32.webp"
+    />
+    <style>
+      body {
+        background-color: rgb(16, 15, 15);
+        font-family: "Helvetica", sans-serif;
+        text-align: center;
+        color: rgb(206, 205, 195);
+      }
+      body h3 {
+        width: 86%;
+        max-width: 420px;
+        text-align: left;
+        color: rgb(255, 252, 240);
+        margin: 4px;
+        margin-left: auto;
+        margin-right: auto;
+        font-family: "Heavyass";
+        font-size: medium;
+      }
+      body p {
+        width: 86%;
+        max-width: 420px;
+        text-align: left;
+        color: rgb(206, 205, 195);
+        margin: 4px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 10px;
+      }
+      body img {
+        width: 86%;
+        max-width: 420px;
+        align-self: center;
+      }
+      footer {
+        color: rgb(150, 150, 150);
+        font-size: medium;
+        font-family: Helvetica, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      ul.links {
+        width: 86%;
+        max-width: 420px;
+        margin: 4px auto;
+        padding: 10px;
+        border: 4px solid rgb(150, 150, 150);
+        border-radius: 10px;
+        box-sizing: border-box;
+        text-align: left;
+        list-style: none;
+      }
+      ul.links li {
+        margin: 6px 0;
+      }
+      ul.links a {
+        color: rgb(180, 215, 255);
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <header>
+    <h1>
+      <span id="span" style="color: rgb(255, 252, 240);">©
+        <a href="./" id="left" style="color: rgb(255, 252, 240); cursor: grab; text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab; text-decoration: none;">space </a>
+      </span>
+      <script>
+        function generateRandomColor() {
+          return "#" + Math.floor(Math.random() * 16777215).toString(16);
+        }
+        right.style.color = generateRandomColor();
+      </script>
+      <script>
+        document.getElementById("span").appendChild(document.createTextNode(new Date().getFullYear()));
+      </script>
+    </h1>
+    <div style="text-align: center;">
+      <button onclick="window.location.href = 'about';">about</button>
+      <button onclick="window.location.href = 'music';">music</button>
+      <button onclick="window.location.href = 'resources';">resources</button>
+      <button onclick="window.location.href = 'email';">email list</button>
+    </div>
+    <br />
+  </header>
+  <body>
+    <h3>🛠️ Resources</h3>
+    <p>A small list of tools, software, and links I use or recommend. Edit freely.</p>
+
+    <ul class="links">
+      <li><strong>Music production</strong></li>
+      <li>• <a href="https://www.image-line.com/fl-studio/" target="_blank" rel="noopener">FL Studio</a> — main DAW</li>
+      <li>• <a href="https://www.reaper.fm/" target="_blank" rel="noopener">Reaper</a> — alt DAW</li>
+      <li>• <a href="https://www.ableton.com/" target="_blank" rel="noopener">Ableton Live</a></li>
+      <br />
+      <li><strong>Video / streaming</strong></li>
+      <li>• <a href="https://obsproject.com/" target="_blank" rel="noopener">OBS Studio</a> — streaming/recording</li>
+      <li>• <a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" rel="noopener">DaVinci Resolve</a> — video editing</li>
+      <br />
+      <li><strong>Design</strong></li>
+      <li>• <a href="https://www.adobe.com/products/photoshop.html" target="_blank" rel="noopener">Adobe Photoshop</a></li>
+      <br />
+      <li><strong>Hardware</strong></li>
+      <li>• <a href="https://www.sennheiser.com/" target="_blank" rel="noopener">Sennheiser HD 560S</a> — headphones</li>
+      <li>• <a href="https://www.arturia.com/" target="_blank" rel="noopener">Arturia</a> — MIDI controllers</li>
+      <br />
+      <li><strong>My stuff</strong></li>
+      <li>• <a href="https://somespace.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></li>
+      <li>• <a href="http://youtube.com/c/somespace" target="_blank" rel="noopener">YouTube</a></li>
+      <li>• <a href="http://instagram.com/somespaced" target="_blank" rel="noopener">Instagram</a></li>
+    </ul>
+
+    <br />
+    <br />
+  </body>
+  <footer>
+    <br />
+  </footer>
+</html>
