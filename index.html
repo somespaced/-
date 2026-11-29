@@ -6,9 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="somespace is the alias for the american electronic music artist.">
     <meta name="keywords" content="somespace, sspace, somespace michael, somespace streaming, somespace twitch, somespace music, somespace website">
-    <meta property="og:description" content="The offical somespace website.">
+    <meta property="og:type" content="website">
+<meta property="og:title" content="somespace">
+<meta property="og:description" content="The official somespace website.">
+<meta property="og:url" content="https://somespace.us/">
+<meta property="og:image" content="https://somespace.us/Media/Images/Scan_20250707%20(2).webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="somespace">
+<meta name="twitter:description" content="The official somespace website.">
     <title>somespace</title>
     <link rel="stylesheet" href="CSS/style.css" type="text/css" />
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#100f0f">
     <link
       rel="icon"
       type="image/x-icon"
@@ -122,6 +131,11 @@
 
   <br />
   <br />
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
 </body>
 <footer>
   <br />
