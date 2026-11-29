@@ -21,7 +21,7 @@
       body h3 {
         width: 86%;
         max-width: 420px;
-        text-align: left;
+        text-align: right;
         color: rgb(255, 252, 240);
         margin: 4px;
         margin-left: auto;
@@ -39,33 +39,44 @@
         margin-right: auto;
         padding: 10px;
       }
-      body img {
-        width: 86%;
-        max-width: 420px;
-        align-self: center;
-      }
       footer {
         color: rgb(150, 150, 150);
         font-size: medium;
         font-family: Helvetica, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       }
-      ul.links {
+      .res-wrap {
         width: 86%;
         max-width: 420px;
         margin: 4px auto;
         padding: 10px;
-        border: 4px solid rgb(150, 150, 150);
-        border-radius: 10px;
-        box-sizing: border-box;
+      }
+      table.res {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: small;
+      }
+      table.res th,
+      table.res td {
+        border: 1px solid rgb(150, 150, 150);
+        padding: 6px 8px;
+        vertical-align: top;
         text-align: left;
-        list-style: none;
       }
-      ul.links li {
-        margin: 6px 0;
+      table.res th {
+        color: rgb(255, 252, 240);
+        font-family: "Heavyass";
+        background-color: rgb(30, 30, 30);
       }
-      ul.links a {
+      table.res td a {
         color: rgb(180, 215, 255);
         text-decoration: none;
+        word-break: break-all;
+      }
+      table.res tr.section td {
+        color: rgb(255, 252, 240);
+        font-family: "Heavyass";
+        background-color: rgb(24, 24, 24);
+        text-align: left;
       }
     </style>
   </head>
@@ -94,30 +105,49 @@
   </header>
   <body>
     <h3>🛠️ Resources</h3>
-    <p>A small list of tools, software, and links I use or recommend. Edit freely.</p>
+    <p>A list of third-party resources and useful links. Mostly free/open source. Feel free to suggest additions.</p>
 
-    <ul class="links">
-      <li><strong>Music production</strong></li>
-      <li>• <a href="https://www.image-line.com/fl-studio/" target="_blank" rel="noopener">FL Studio</a> — main DAW</li>
-      <li>• <a href="https://www.reaper.fm/" target="_blank" rel="noopener">Reaper</a> — alt DAW</li>
-      <li>• <a href="https://www.ableton.com/" target="_blank" rel="noopener">Ableton Live</a></li>
-      <br />
-      <li><strong>Video / streaming</strong></li>
-      <li>• <a href="https://obsproject.com/" target="_blank" rel="noopener">OBS Studio</a> — streaming/recording</li>
-      <li>• <a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" rel="noopener">DaVinci Resolve</a> — video editing</li>
-      <br />
-      <li><strong>Design</strong></li>
-      <li>• <a href="https://www.adobe.com/products/photoshop.html" target="_blank" rel="noopener">Adobe Photoshop</a></li>
-      <br />
-      <li><strong>Hardware</strong></li>
-      <li>• <a href="https://www.sennheiser.com/" target="_blank" rel="noopener">Sennheiser HD 560S</a> — headphones</li>
-      <li>• <a href="https://www.arturia.com/" target="_blank" rel="noopener">Arturia</a> — MIDI controllers</li>
-      <br />
-      <li><strong>My stuff</strong></li>
-      <li>• <a href="https://somespace.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></li>
-      <li>• <a href="http://youtube.com/c/somespace" target="_blank" rel="noopener">YouTube</a></li>
-      <li>• <a href="http://instagram.com/somespaced" target="_blank" rel="noopener">Instagram</a></li>
-    </ul>
+    <div class="res-wrap">
+      <table class="res">
+        <thead>
+          <tr>
+            <th>Resource</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="section"><td colspan="2">Software</td></tr>
+          <tr><td>Audacity</td><td><a href="https://www.audacityteam.org/" target="_blank" rel="noopener">audacityteam.org</a></td></tr>
+          <tr><td>Paul's Extreme Sound Stretch</td><td><a href="https://github.com/paulnasca/paulstretch" target="_blank" rel="noopener">github.com/paulnasca/paulstretch</a></td></tr>
+          <tr><td>Surge XT</td><td><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noopener">surge-synthesizer.github.io</a></td></tr>
+          <tr><td>Python</td><td><a href="https://www.python.org/" target="_blank" rel="noopener">python.org</a></td></tr>
+          <tr><td>Blender</td><td><a href="https://www.blender.org/" target="_blank" rel="noopener">blender.org</a></td></tr>
+          <tr><td>KiCad</td><td><a href="https://www.kicad.org/" target="_blank" rel="noopener">kicad.org</a></td></tr>
+          <tr><td>Image Scrubber</td><td><a href="https://everestpipkin.github.io/image-scrubber/" target="_blank" rel="noopener">everestpipkin.github.io/image-scrubber</a></td></tr>
+          <tr><td>Firefox</td><td><a href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener">mozilla.org/firefox</a></td></tr>
+          <tr><td>LocalSend</td><td><a href="https://web.localsend.org/" target="_blank" rel="noopener">web.localsend.org</a></td></tr>
+          <tr><td>LosslessCut</td><td><a href="https://github.com/mifi/lossless-cut" target="_blank" rel="noopener">github.com/mifi/lossless-cut</a></td></tr>
+          <tr><td>MIDI tool (sw3)</td><td><a href="https://sw3.lumipakkanen.com/midi?version=3.3.1-rc1" target="_blank" rel="noopener">sw3.lumipakkanen.com/midi</a></td></tr>
+          <tr><td>Ninite</td><td><a href="https://ninite.com" target="_blank" rel="noopener">ninite.com</a></td></tr>
+
+          <tr class="section"><td colspan="2">Web &amp; Distribution</td></tr>
+          <tr><td>craigslist</td><td><a href="https://www.craigslist.org/" target="_blank" rel="noopener">craigslist.org</a></td></tr>
+          <tr><td>iFixit</td><td><a href="https://www.ifixit.com/" target="_blank" rel="noopener">ifixit.com</a></td></tr>
+          <tr><td>SoundCloud</td><td><a href="https://soundcloud.com" target="_blank" rel="noopener">soundcloud.com</a></td></tr>
+          <tr><td>Bandcamp</td><td><a href="https://bandcamp.com" target="_blank" rel="noopener">bandcamp.com</a></td></tr>
+          <tr><td>SoulSeek</td><td><a href="https://www.slsknet.org/" target="_blank" rel="noopener">slsknet.org</a></td></tr>
+          <tr><td>Nicotine+</td><td><a href="https://nicotine-plus.org/" target="_blank" rel="noopener">nicotine-plus.org</a></td></tr>
+          <tr><td>GitHub Pages</td><td><a href="https://pages.github.com/" target="_blank" rel="noopener">pages.github.com</a></td></tr>
+          <tr><td>Xiph</td><td><a href="https://www.xiph.org/" target="_blank" rel="noopener">xiph.org</a></td></tr>
+          <tr><td>Samplebrain</td><td><a href="https://gitlab.com/then-try-this/samplebrain" target="_blank" rel="noopener">gitlab.com/then-try-this/samplebrain</a></td></tr>
+
+          <tr class="section"><td colspan="2">VST Plugins</td></tr>
+          <tr><td>Full Bucket Music</td><td><a href="https://www.fullbucket.de/music" target="_blank" rel="noopener">fullbucket.de/music</a></td></tr>
+          <tr><td>Daichi Lab synths</td><td><a href="https://daichilab.sakura.ne.jp/softsynth/index.html" target="_blank" rel="noopener">daichilab.sakura.ne.jp/softsynth</a></td></tr>
+          <tr><td>Sound on Sound — Synth Secrets</td><td><a href="https://www.soundonsound.com/series/synth-secrets-sound-sound" target="_blank" rel="noopener">soundonsound.com/series/synth-secrets</a></td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <br />
     <br />
