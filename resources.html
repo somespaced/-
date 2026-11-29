@@ -60,7 +60,7 @@
       table.res th,
       table.res td {
         border: 1px solid rgb(150, 150, 150);
-        padding: 6px 8px;
+        padding: 4px 6px;
         vertical-align: top;
         text-align: left;
       }
@@ -77,7 +77,20 @@
       table.res tr.section td {
         color: rgb(255, 252, 240);
         font-family: "Heavyass";
+        font-size: 0.95em;
         background-color: rgb(24, 24, 24);
+        text-align: left;
+      }
+      table.res .chk {
+        text-align: center;
+        white-space: nowrap;
+      }
+      .legend {
+        width: 86%;
+        max-width: 420px;
+        margin: 4px auto;
+        font-size: x-small;
+        color: rgb(150, 150, 150);
         text-align: left;
       }
     </style>
@@ -107,55 +120,55 @@
   </header>
   <body>
     <h3>🛠️ Resources</h3>
-    <p>Sites and resources that I hope will do well in your journey. Mostly free/open source.</p>
+    <p>Tools and resources I use to make music, art, and this site. Mostly free/open source.</p>
 
     <div class="res-wrap">
       <table class="res">
         <thead>
           <tr>
             <th>Resource</th>
-            <th>Link</th>
+            <th class="chk">Free</th>
+            <th class="chk">Open Source</th>
+            <th>Notes</th>
           </tr>
         </thead>
         <tbody>
-          <tr class="section"><td colspan="2">Audio &amp; Music Production</td></tr>
-          <tr><td>Audacity — audio editor</td><td><a href="https://www.audacityteam.org/" target="_blank" rel="noopener">audacityteam.org</a></td></tr>
-          <tr><td>Paul's Extreme Sound Stretch — time stretching</td><td><a href="https://github.com/paulnasca/paulstretch" target="_blank" rel="noopener">github.com/paulnasca/paulstretch</a></td></tr>
-          <tr><td>Surge XT — open-source synthesizer</td><td><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noopener">surge-synthesizer.github.io</a></td></tr>
-          <tr><td>LosslessCut — lossless audio/video trimming</td><td><a href="https://github.com/mifi/lossless-cut" target="_blank" rel="noopener">github.com/mifi/lossless-cut</a></td></tr>
-          <tr><td>MIDI tool (sw3) — MIDI utility</td><td><a href="https://sw3.lumipakkanen.com/midi?version=3.3.1-rc1" target="_blank" rel="noopener">sw3.lumipakkanen.com/midi</a></td></tr>
-          <tr><td>Samplebrain — sample mangler</td><td><a href="https://gitlab.com/then-try-this/samplebrain" target="_blank" rel="noopener">gitlab.com/then-try-this/samplebrain</a></td></tr>
+          <tr class="section"><td colspan="4">Audio Production</td></tr>
+          <tr><td><a href="https://www.audacityteam.org/" target="_blank" rel="noopener">Audacity</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Audio editor</td></tr>
+          <tr><td><a href="https://www.image-line.com/fl-studio/" target="_blank" rel="noopener">FL Studio</a></td><td class="chk">🔒</td><td class="chk">🔒</td><td>DAW (paid, trial available)</td></tr>
+          <tr><td><a href="https://github.com/mifi/lossless-cut" target="_blank" rel="noopener">LosslessCut</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Lossless audio/video trimming</td></tr>
+          <tr><td><a href="https://sw3.lumipakkanen.com/midi?version=3.3.1-rc1" target="_blank" rel="noopener">MIDI tool (sw3)</a></td><td class="chk">✅</td><td class="chk">✅</td><td>MIDI utility (Scale Workshop)</td></tr>
+          <tr><td><a href="https://github.com/paulnasca/paulstretch" target="_blank" rel="noopener">Paul's Extreme Sound Stretch</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Time stretching</td></tr>
+          <tr><td><a href="https://gitlab.com/then-try-this/samplebrain" target="_blank" rel="noopener">Samplebrain</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Sample mangler (GPL v2)</td></tr>
+          <tr><td><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noopener">Surge XT</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Open-source synthesizer</td></tr>
 
-          <tr class="section"><td colspan="2">Synths &amp; VST Plugins</td></tr>
-          <tr><td>Full Bucket Music — free VST plugins</td><td><a href="https://www.fullbucket.de/music" target="_blank" rel="noopener">fullbucket.de/music</a></td></tr>
-          <tr><td>Daichi Lab — free synth plugins</td><td><a href="https://daichilab.sakura.ne.jp/softsynth/index.html" target="_blank" rel="noopener">daichilab.sakura.ne.jp/softsynth</a></td></tr>
+          <tr class="section"><td colspan="4">Learning</td></tr>
+          <tr><td><a href="https://www.ifixit.com/" target="_blank" rel="noopener">iFixit</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Repair guides (free, proprietary platform)</td></tr>
+          <tr><td><a href="https://www.soundonsound.com/series/synth-secrets-sound-sound" target="_blank" rel="noopener">Sound on Sound — Synth Secrets</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Article series (free to read)</td></tr>
+          <tr><td><a href="https://www.xiph.org/" target="_blank" rel="noopener">Xiph</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Open audio/video standards</td></tr>
 
-          <tr class="section"><td colspan="2">Development &amp; Making</td></tr>
-          <tr><td>Python — programming language</td><td><a href="https://www.python.org/" target="_blank" rel="noopener">python.org</a></td></tr>
-          <tr><td>Blender — 3D creation suite</td><td><a href="https://www.blender.org/" target="_blank" rel="noopener">blender.org</a></td></tr>
-          <tr><td>KiCad — PCB design</td><td><a href="https://www.kicad.org/" target="_blank" rel="noopener">kicad.org</a></td></tr>
-          <tr><td>GitHub Pages — static hosting</td><td><a href="https://pages.github.com/" target="_blank" rel="noopener">pages.github.com</a></td></tr>
-          <tr><td>Ninite — bulk app installer</td><td><a href="https://ninite.com" target="_blank" rel="noopener">ninite.com</a></td></tr>
+          <tr class="section"><td colspan="4">Maker Tools</td></tr>
+          <tr><td><a href="https://www.blender.org/" target="_blank" rel="noopener">Blender</a></td><td class="chk">✅</td><td class="chk">✅</td><td>3D creation suite (GPL)</td></tr>
+          <tr><td><a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" rel="noopener">DaVinci Resolve</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Video editing (free version available)</td></tr>
+          <tr><td><a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Static site hosting (free tier)</td></tr>
+          <tr><td><a href="https://www.kicad.org/" target="_blank" rel="noopener">KiCad</a></td><td class="chk">✅</td><td class="chk">✅</td><td>PCB design (GPL)</td></tr>
+          <tr><td><a href="https://obsproject.com/" target="_blank" rel="noopener">OBS Studio</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Streaming/recording (GPL)</td></tr>
 
-          <tr class="section"><td colspan="2">Web, Hosting &amp; Distribution</td></tr>
-          <tr><td>SoundCloud — audio hosting</td><td><a href="https://soundcloud.com" target="_blank" rel="noopener">soundcloud.com</a></td></tr>
-          <tr><td>Bandcamp — music distribution</td><td><a href="https://bandcamp.com" target="_blank" rel="noopener">bandcamp.com</a></td></tr>
-          <tr><td>SoulSeek — P2P file sharing</td><td><a href="https://www.slsknet.org/" target="_blank" rel="noopener">slsknet.org</a></td></tr>
-          <tr><td>Nicotine+ — Soulseek client</td><td><a href="https://nicotine-plus.org/" target="_blank" rel="noopener">nicotine-plus.org</a></td></tr>
-          <tr><td>craigslist — classifieds</td><td><a href="https://www.craigslist.org/" target="_blank" rel="noopener">craigslist.org</a></td></tr>
+          <tr class="section"><td colspan="4">Synths &amp; Plugins</td></tr>
+          <tr><td><a href="https://www.airwindows.com/vsts/" target="_blank" rel="noopener">Airwindows</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Free VST plugins (MIT)</td></tr>
+          <tr><td><a href="https://daichilab.sakura.ne.jp/softsynth/index.html" target="_blank" rel="noopener">Daichi Lab</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Free synth plugins (freeware)</td></tr>
+          <tr><td><a href="https://www.fullbucket.de/music" target="_blank" rel="noopener">Full Bucket Music</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Free VST plugins (freeware)</td></tr>
 
-          <tr class="section"><td colspan="2">Privacy &amp; Utilities</td></tr>
-          <tr><td>Image Scrubber — strip image metadata</td><td><a href="https://everestpipkin.github.io/image-scrubber/" target="_blank" rel="noopener">everestpipkin.github.io/image-scrubber</a></td></tr>
-          <tr><td>Firefox — web browser</td><td><a href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener">mozilla.org/firefox</a></td></tr>
-          <tr><td>LocalSend — local file sharing</td><td><a href="https://web.localsend.org/" target="_blank" rel="noopener">web.localsend.org</a></td></tr>
-
-          <tr class="section"><td colspan="2">Learning &amp; Reference</td></tr>
-          <tr><td>iFixit — repair guides</td><td><a href="https://www.ifixit.com/" target="_blank" rel="noopener">ifixit.com</a></td></tr>
-          <tr><td>Xiph — open audio/video standards</td><td><a href="https://www.xiph.org/" target="_blank" rel="noopener">xiph.org</a></td></tr>
-          <tr><td>Sound on Sound — Synth Secrets</td><td><a href="https://www.soundonsound.com/series/synth-secrets-sound-sound" target="_blank" rel="noopener">soundonsound.com/series/synth-secrets</a></td></tr>
+          <tr class="section"><td colspan="4">Web &amp; Distribution</td></tr>
+          <tr><td><a href="https://bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Music distribution (freemium)</td></tr>
+          <tr><td><a href="https://nicotine-plus.org/" target="_blank" rel="noopener">Nicotine+</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Soulseek client (GPL)</td></tr>
+          <tr><td><a href="https://soundcloud.com" target="_blank" rel="noopener">SoundCloud</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Audio hosting (freemium)</td></tr>
+          <tr><td><a href="https://www.slsknet.org/" target="_blank" rel="noopener">SoulSeek</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>P2P file sharing (freeware client)</td></tr>
         </tbody>
       </table>
     </div>
+
+    <p class="legend">✅ = yes &nbsp; 🔒 = no (proprietary/closed). "Free" = free to use (may have paid tiers). "Open Source" = source code publicly available.</p>
 
     <br />
     <br />
