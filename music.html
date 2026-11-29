@@ -3,15 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>💿</title>
+  <title>💿 Music — somespace</title>
   <link rel="stylesheet" href="CSS/style.css" type="text/css" />
   <link
     rel="icon"
     type="image/x-icon"
     href="Media/Images/Square44x44Logo.targetsize-32.webp"
   />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#100f0f">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Music — somespace">
+  <meta property="og:description" content="somespace music releases.">
+  <meta property="og:url" content="https://somespace.us/music">
+  <meta name="twitter:card" content="summary">
 
   <style>
+
     body {
       background-color: rgb(16, 15, 15);
       font-family: "Helvetica", sans-serif;
@@ -37,6 +45,19 @@
 
     /* MUSIC LAYOUT */
 
+    * {
+      outline: none !important;
+    }
+
+    button.ctrl-btn,
+    button.ctrl-btn:hover,
+    button.ctrl-btn:focus,
+    button.ctrl-btn:active {
+      border: none !important;
+      box-shadow: none !important;
+      background: none;
+    }
+
     .music-wrapper {
       width: 86%;
       max-width: 420px;
@@ -51,23 +72,35 @@
 
     .track {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       padding: 12px;
       border: 4px solid rgb(150, 150, 150);
       border-radius: 10px;
       box-sizing: border-box;
       cursor: pointer;
-      transition: background-color 0.2s ease;
+      background-color: rgb(0, 0, 0);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .track:hover {
-      background-color: rgb(30, 30, 30);
+      background-color: rgb(0, 0, 0);
     }
 
     .track.active {
-      background-color: rgb(45, 45, 45);
+      background-color: rgb(0, 0, 0);
       border-color: rgb(255, 252, 240);
+    }
+
+    .track.active .play-trigger {
+      background-color: rgb(255, 252, 240);
+      color: rgb(16, 15, 15);
+    }
+
+    .track-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
     }
 
     .track-info {
@@ -92,249 +125,750 @@
       flex-wrap: wrap;
     }
 
-    .play-btn,
-    .action-btn {
+    .play-trigger,
+    .action-btn,
+    .ctrl-btn {
       background: none;
-      border: 0px solid rgb(255, 252, 240);
+      border: none;
+      box-shadow: none;
+      -webkit-appearance: none;
+      appearance: none;
       color: rgb(255, 252, 240);
       font-size: 20px;
-      padding:0px 0px 1px 0px;
+      padding: 0px 0px 1px 0px;
       border-radius: 6px;
       cursor: pointer;
       text-decoration: none;
+      font-family: Helvetica, sans-serif;
+      font-variant-emoji: emoji;
+      outline: none;
     }
 
-    .play-btn:hover,
-    .action-btn:hover {
+    .play-trigger:hover,
+    .action-btn:hover,
+    .ctrl-btn:hover {
       background-color: rgb(255, 252, 240);
       color: rgb(16, 15, 15);
     }
 
-    #audioPlayer {
-      width: 86%;
-      max-width: 420px;
-      margin: 30px auto;
+
+    .player-panel {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .track.active .player-panel {
       display: block;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: small;
+    }
+
+    .time-display {
+      font-size: 0.8em;
+      color: rgb(160, 160, 160);
+      white-space: nowrap;
+      min-width: 72px;
+    }
+
+    .seek-bar {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: rgb(60, 60, 60);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .seek-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgb(255, 252, 240);
+      cursor: pointer;
+    }
+
+    .seek-bar::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgb(255, 252, 240);
+      border: none;
+      cursor: pointer;
+    }
+
+    .speed-select {
+      background-color: rgb(16, 15, 15);
+      color: rgb(255, 252, 240);
+      border: 1px solid rgb(150, 150, 150);
+      outline: none;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: Helvetica, sans-serif;
+      font-size: small;
+    }
+
+    .volume-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .volume-popup {
+      display: none;
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 6px;
+      background-color: rgb(0, 0, 0);
+      border: 1px solid rgb(150, 150, 150);
+      border-radius: 6px;
+      margin-bottom: 4px;
+      z-index: 5;
+    }
+
+    .volume-wrap.open .volume-popup {
+      display: block;
+    }
+
+    .volume-bar {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 4px;
+      height: 80px;
+      background: rgb(60, 60, 60);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgb(255, 252, 240);
+      cursor: pointer;
+    }
+
+    .volume-bar::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgb(255, 252, 240);
+      border: none;
+      cursor: pointer;
+    }
+
+    .waveform {
+      width: calc(100% + 24px);
+      height: 48px;
+      border-radius: 0 0 10px 10px;
+      background-color: rgb(0, 0, 0);
+      margin: 8px -12px -12px -12px;
+    }
+
+    #audioHost {
+      display: none;
     }
   </style>
 </head>
 
-<header><h1><span id="span" style="color: rgb(255, 252, 240);">©
-     <a href="./" id="left" style="color: rgb(255, 252, 240);cursor: grab;text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab;text-decoration: none;">space </a></span>
+<body>
+  <header>
+    <h1>
+      <span id="span" style="color: rgb(255, 252, 240);">©
+        <a href="./" id="left" style="color: rgb(255, 252, 240); cursor: grab; text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab; text-decoration: none;">space </a>
+      </span>
       <script>
-        //by otto benson https://wnoadiarwb.us
         function generateRandomColor() {
-          return "#" + Math.floor(Math.random() * 16777215).toString(16);}
+          return "#" + Math.floor(Math.random() * 16777215).toString(16);
+        }
         right.style.color = generateRandomColor();
       </script>
       <script>
-        document
-          .getElementById("span")
-          .appendChild(document.createTextNode(new Date().getFullYear()));
+        document.getElementById("span").appendChild(document.createTextNode(new Date().getFullYear()));
       </script>
-      </h1>
-</header>
+    </h1>
+  </header>
 
-<body>
-<h3>💿 Music</h3>
-<main class="music-wrapper">
-  <div class="track-list">
-    <!-- TRACK 12 
-    <div class="track" data-src="Media/Audio/atP_unity.mp3">
-      <div class="track-info">
-        <span class="track-title">atP_unity</span>
-        <span class="track-meta">20260908</span>
+  <h3>💿 Music</h3>
+  <main class="music-wrapper">
+    <div class="track-list">
+      <!-- TRACK 11 -->
+      <div class="track" data-src="Media/Audio/glide_gleam.mp3" role="button" tabindex="0" aria-label="Play glide_gleam">
+        <div class="track-row">
+          <div class="track-info">
+            <span class="track-title">glide_gleam</span>
+            <span class="track-meta">20260908</span>
+          </div>
+          <div class="track-actions">
+            <a href="#" class="action-btn play-trigger" aria-label="Play glide_gleam">▶️</a>
+            <a class="action-btn" href="Media/Audio/glide_gleam.mp3" download aria-label="Download glide_gleam">⬇️</a>
+          </div>
+        </div>
+        <div class="player-panel">
+          <canvas class="waveform"></canvas>
+          <div class="player-row">
+            <button class="ctrl-btn play-pause" aria-label="Play/Pause">▶️</button>
+            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+            <span class="time-display">0:00 / 0:00</span>
+            <div class="volume-wrap">
+              <button class="ctrl-btn mute-btn" aria-label="Mute/Unmute">🔊</button>
+              <div class="volume-popup">
+                <input type="range" class="volume-bar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+              </div>
+            </div>
+            <select class="speed-select" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio\atP_unity.mp3" download>⬇️</a>
-      </div>
-    </div>-->
-    <!-- TRACK 11 -->
-    <div class="track" data-src="Media/Audio/glide_gleam.mp3">
-      <div class="track-info">
-        <span class="track-title">glide_gleam</span>
-        <span class="track-meta">20260908</span>
+      <!-- TRACK 10 -->
+      <div class="track" data-src="Media/Audio/$o_mifx.mp3" role="button" tabindex="0" aria-label="Play $o_mifx">
+        <div class="track-row">
+          <div class="track-info">
+            <span class="track-title">$o_mifx</span>
+            <span class="track-meta">20260907</span>
+          </div>
+          <div class="track-actions">
+            <a href="#" class="action-btn play-trigger" aria-label="Play $o_mifx">▶️</a>
+            <a class="action-btn" href="Media/Audio/$o_mifx.mp3" download aria-label="Download $o_mifx">⬇️</a>
+          </div>
+        </div>
+        <div class="player-panel">
+          <canvas class="waveform"></canvas>
+          <div class="player-row">
+            <button class="ctrl-btn play-pause" aria-label="Play/Pause">▶️</button>
+            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+            <span class="time-display">0:00 / 0:00</span>
+            <div class="volume-wrap">
+              <button class="ctrl-btn mute-btn" aria-label="Mute/Unmute">🔊</button>
+              <div class="volume-popup">
+                <input type="range" class="volume-bar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+              </div>
+            </div>
+            <select class="speed-select" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio\glide_gleam.mp3" download>⬇️</a>
+      <!-- TRACK 9 -->
+      <div class="track" data-src="Media/Audio/lysolen.mp3" role="button" tabindex="0" aria-label="Play lysolen">
+        <div class="track-row">
+          <div class="track-info">
+            <span class="track-title">lysolen</span>
+            <span class="track-meta">20260907</span>
+          </div>
+          <div class="track-actions">
+            <a href="#" class="action-btn play-trigger" aria-label="Play lysolen">▶️</a>
+            <a class="action-btn" href="Media/Audio/lysolen.mp3" download aria-label="Download lysolen">⬇️</a>
+          </div>
+        </div>
+        <div class="player-panel">
+          <canvas class="waveform"></canvas>
+          <div class="player-row">
+            <button class="ctrl-btn play-pause" aria-label="Play/Pause">▶️</button>
+            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+            <span class="time-display">0:00 / 0:00</span>
+            <div class="volume-wrap">
+              <button class="ctrl-btn mute-btn" aria-label="Mute/Unmute">🔊</button>
+              <div class="volume-popup">
+                <input type="range" class="volume-bar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+              </div>
+            </div>
+            <select class="speed-select" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK 8 -->
+      <div class="track" data-src="Media/Audio/cavede.mp3" role="button" tabindex="0" aria-label="Play cavede">
+        <div class="track-row">
+          <div class="track-info">
+            <span class="track-title">cavede</span>
+            <span class="track-meta">20260726</span>
+          </div>
+          <div class="track-actions">
+            <a href="#" class="action-btn play-trigger" aria-label="Play cavede">▶️</a>
+            <a class="action-btn" href="Media/Audio/cavede.mp3" download aria-label="Download cavede">⬇️</a>
+          </div>
+        </div>
+        <div class="player-panel">
+          <canvas class="waveform"></canvas>
+          <div class="player-row">
+            <button class="ctrl-btn play-pause" aria-label="Play/Pause">▶️</button>
+            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+            <span class="time-display">0:00 / 0:00</span>
+            <div class="volume-wrap">
+              <button class="ctrl-btn mute-btn" aria-label="Mute/Unmute">🔊</button>
+              <div class="volume-popup">
+                <input type="range" class="volume-bar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+              </div>
+            </div>
+            <select class="speed-select" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK 6 -->
+      <div class="track" data-src="Media/Audio/roam.mp3" role="button" tabindex="0" aria-label="Play roam">
+        <div class="track-row">
+          <div class="track-info">
+            <span class="track-title">roam</span>
+            <span class="track-meta">20260327</span>
+          </div>
+          <div class="track-actions">
+            <a href="#" class="action-btn play-trigger" aria-label="Play roam">▶️</a>
+            <a class="action-btn" href="Media/Audio/roam.mp3" download aria-label="Download roam">⬇️</a>
+          </div>
+        </div>
+        <div class="player-panel">
+          <canvas class="waveform"></canvas>
+          <div class="player-row">
+            <button class="ctrl-btn play-pause" aria-label="Play/Pause">▶️</button>
+            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+            <span class="time-display">0:00 / 0:00</span>
+            <div class="volume-wrap">
+              <button class="ctrl-btn mute-btn" aria-label="Mute/Unmute">🔊</button>
+              <div class="volume-popup">
+                <input type="range" class="volume-bar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+              </div>
+            </div>
+            <select class="speed-select" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK 2 -->
+      <div class="track" data-src="Media/Audio/smiled_at_coefficients.mp3" role="button" tabindex="0" aria-label="Play smiled_at_coefficients">
+        <div class="track-row">
+          <div class="track-info">
+            <span class="track-title">smiled_at_coefficients</span>
+            <span class="track-meta">20260220</span>
+          </div>
+          <div class="track-actions">
+            <a href="#" class="action-btn play-trigger" aria-label="Play smiled_at_coefficients">▶️</a>
+            <a class="action-btn" href="Media/Audio/smiled_at_coefficients.mp3" download aria-label="Download smiled_at_coefficients">⬇️</a>
+          </div>
+        </div>
+        <div class="player-panel">
+          <canvas class="waveform"></canvas>
+          <div class="player-row">
+            <button class="ctrl-btn play-pause" aria-label="Play/Pause">▶️</button>
+            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+            <span class="time-display">0:00 / 0:00</span>
+            <div class="volume-wrap">
+              <button class="ctrl-btn mute-btn" aria-label="Mute/Unmute">🔊</button>
+              <div class="volume-popup">
+                <input type="range" class="volume-bar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+              </div>
+            </div>
+            <select class="speed-select" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- misaligned -->
+      <div class="track" data-src="Media/Audio/misaligned.mp3" role="button" tabindex="0" aria-label="Play misaligned">
+        <div class="track-row">
+          <div class="track-info">
+            <span class="track-title">misaligned</span>
+            <span class="track-meta">20250605</span>
+          </div>
+          <div class="track-actions">
+            <a href="#" class="action-btn play-trigger" aria-label="Play misaligned">▶️</a>
+            <a class="action-btn" href="Media/Audio/misaligned.mp3" download aria-label="Download misaligned">⬇️</a>
+          </div>
+        </div>
+        <div class="player-panel">
+          <canvas class="waveform"></canvas>
+          <div class="player-row">
+            <button class="ctrl-btn play-pause" aria-label="Play/Pause">▶️</button>
+            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+            <span class="time-display">0:00 / 0:00</span>
+            <div class="volume-wrap">
+              <button class="ctrl-btn mute-btn" aria-label="Mute/Unmute">🔊</button>
+              <div class="volume-popup">
+                <input type="range" class="volume-bar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+              </div>
+            </div>
+            <select class="speed-select" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
       </div>
     </div>
-    <!-- TRACK 10 -->
-    <div class="track" data-src="Media/Audio/$o_mifx.mp3">
-      <div class="track-info">
-        <span class="track-title">$o_mifx</span>
-        <span class="track-meta">20260907</span>
-      </div>
+  </main>
 
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio\$o_mifx.mp3" download>⬇️</a>
-      </div>
-    </div>
-    <!-- TRACK 9 -->
-    <div class="track" data-src="Media/Audio/lysolen.mp3">
-      <div class="track-info">
-        <span class="track-title">lysolen</span>
-        <span class="track-meta">20260907</span>
-      </div>
-
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio\lysolen.mp3" download>⬇️</a>
-      </div>
-    </div>
-        <!-- TRACK 8 -->
-    <div class="track" data-src="Media/Audio/cavede.mp3">
-      <div class="track-info">
-        <span class="track-title">cavede</span>
-        <span class="track-meta">20260726</span>
-      </div>
-
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio\cavede.mp3" download>⬇️</a>
-      </div>
-    </div>
-
-    <!-- TRACK 7 
-    <div class="track" data-src="Media/Audio/morefour.mp3">
-      <div class="track-info">
-        <span class="track-title">morefour</span>
-        <span class="track-meta">20260719</span>
-      </div>
-
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio/morefour.mp3" download>⬇️</a>
-      </div>
-    </div>-->
-    <!-- TRACK 6 -->
-    <div class="track" data-src="Media/Audio/roam.mp3">
-      <div class="track-info">
-        <span class="track-title">roam</span>
-        <span class="track-meta">20260327</span>
-      </div>
-
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio/roam.mp3" download>⬇️</a>
-      </div>
-    </div>
-      <div class="track-list">
-
-    <!-- TRACK 4 
-    <div class="track" data-src="Media/Audio/onethird.mp3">
-      <div class="track-info">
-        <span class="track-title">onethird</span>
-        <span class="track-meta">20260311</span>
-      </div>
-
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio/onethird.mp3" download>⬇️</a>
-      </div>
-    </div>
-    <div class="track-list">-->
-    <!-- TRACK 3 
-    <div class="track" data-src="Media/Audio/peld__face.mp3">
-      <div class="track-info">
-        <span class="track-title">peld__face</span>
-        <span class="track-meta">20260305</span>
-      </div>
-
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio/peld__face.mp3" download>⬇️</a>
-      </div>
-    </div>-->
-
-  <div class="track-list">
-    <!-- TRACK 2 -->
-    <div class="track" data-src="Media/Audio/smiled_at_coefficients.mp3">
-      <div class="track-info">
-        <span class="track-title">smiled_at_coefficients</span>
-        <span class="track-meta">20260220</span>
-      </div>
-
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio/smiled_at_coefficients.mp3" download>⬇️</a>
-      </div>
-    </div>
-
-    <!-- misaligned -->
-    <div class="track" data-src="Media/Audio/misaligned.mp3">
-      <div class="track-info">
-        <span class="track-title">misaligned</span>
-        <span class="track-meta">20250605</span>
-      </div>
-
-      <div class="track-actions">
-        <a href="#" class="action-btn play-trigger">▶️</a>
-        <a class="action-btn" href="Media/Audio/misaligned.mp3"download>⬇️</a>
-        <!--<a class="action-btn" href="https://soundcloud.com" target="_blank">SC</a>
-        <a class="action-btn" href="https://bandcamp.com" target="_blank">BC</a>
-        <a class="action-btn" href="https://youtube.com" target="_blank">YT</a>-->
-      </div>
-    </div>
-
-
-
+  <div id="audioHost" style="display:none;">
+    <audio id="audioPlayer"></audio>
   </div>
-</main>
 
-<audio id="audioPlayer" controls></audio>
+  <script>
+    const tracks = document.querySelectorAll('.track');
+    const player = document.getElementById('audioPlayer');
+    const audioHost = document.getElementById('audioHost');
 
-<script>
-const tracks = document.querySelectorAll('.track');
-const player = document.getElementById('audioPlayer');
+    let audioCtx = null;
+    let analyser = null;
+    let sourceNode = null;
+    let rafId = null;
+    let currentCanvas = null;
+    let currentTrack = null;
 
-tracks.forEach(track => {
+    function trackIndex(t) {
+      return Array.prototype.indexOf.call(tracks, t);
+    }
 
-  const playTrigger = track.querySelector('.play-trigger');
-  const actionLinks = track.querySelectorAll('.action-btn');
+    function playNext() {
+      if (!currentTrack) return;
+      const i = trackIndex(currentTrack);
+      if (i >= 0 && i < tracks.length - 1) {
+        playTrack(tracks[i + 1]);
+      }
+    }
 
-  // play button
-  playTrigger.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    playTrack(track);
-  });
+    function playPrev() {
+      if (!currentTrack) return;
+      const i = trackIndex(currentTrack);
+      if (i > 0) {
+        playTrack(tracks[i - 1]);
+      }
+    }
 
-  // clicking track plays
-  track.addEventListener('click', () => {
-    playTrack(track);
-  });
-
-  // stop external links from triggering track click
-  actionLinks.forEach(link => {
-    if (!link.classList.contains('play-trigger')) {
-      link.addEventListener('click', (e) => {
-        e.stopPropagation();
+    function updateMediaSession(track) {
+      if (!('mediaSession' in navigator)) return;
+      const title = track.querySelector('.track-title').textContent;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title,
+        artist: 'somespace',
+        album: 'somespace',
+        artwork: [
+          { src: 'Media/Images/Square44x44Logo.targetsize-32.webp', sizes: '32x32', type: 'image/webp' }
+        ]
+      });
+      navigator.mediaSession.setActionHandler('play', () => player.play());
+      navigator.mediaSession.setActionHandler('pause', () => player.pause());
+      navigator.mediaSession.setActionHandler('nexttrack', () => playNext());
+      navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
+      navigator.mediaSession.setActionHandler('seekto', (e) => {
+        if (e.seekTime != null && player.duration) player.currentTime = e.seekTime;
       });
     }
-  });
 
-});
+    function setupAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      sourceNode = audioCtx.createMediaElementSource(player);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.85;
+      sourceNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }
 
-function playTrack(track) {
-  tracks.forEach(t => t.classList.remove('active'));
-  track.classList.add('active');
+    function fmtTime(s) {
+      if (!isFinite(s)) return '0:00';
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
 
-  const src = track.getAttribute('data-src');
-  player.src = src;
-  player.play();
-}
-</script>
+    function drawWaveform() {
+      rafId = requestAnimationFrame(drawWaveform);
+      if (!currentCanvas || !analyser) return;
+      const canvas = currentCanvas;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.scale(dpr, dpr);
+      }
+      const bufferLength = analyser.fftSize;
+      const data = new Uint8Array(bufferLength);
+      analyser.getByteTimeDomainData(data);
 
+      ctx.fillStyle = 'rgb(0, 0, 0)';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgb(255, 252, 240)';
+      ctx.beginPath();
+      const sliceWidth = w / (bufferLength - 1);
+      let x = 0;
+      for (let i = 0; i < bufferLength; i++) {
+        const v = data[i] / 128.0;
+        const y = (v * h) / 2;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        x += sliceWidth;
+      }
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+    }
+
+    function updateUI(track) {
+      const panel = track.querySelector('.player-panel');
+      const playPause = panel.querySelector('.play-pause');
+      const timeDisplay = panel.querySelector('.time-display');
+      const seekBar = panel.querySelector('.seek-bar');
+      const muteBtn = panel.querySelector('.mute-btn');
+      const volumeBar = panel.querySelector('.volume-bar');
+
+      const cur = player.currentTime;
+      const dur = player.duration;
+      timeDisplay.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+      if (dur > 0) seekBar.value = (cur / dur) * 100;
+      playPause.textContent = player.paused ? '▶️' : '⏸️';
+      muteBtn.textContent = player.muted || player.volume === 0 ? '🔇' : '🔊';
+      volumeBar.value = player.muted ? 0 : player.volume;
+    }
+
+    function playTrack(track) {
+      tracks.forEach(t => {
+        t.classList.remove('active');
+        const c = t.querySelector('.waveform');
+        if (c) {
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+        }
+        const w = t.querySelector('.volume-wrap');
+        if (w) w.classList.remove('open');
+      });
+      track.classList.add('active');
+      currentTrack = track;
+
+      const title = track.querySelector('.track-title').textContent;
+      document.title = title + ' — somespace';
+      updateMediaSession(track);
+
+      const panel = track.querySelector('.player-panel');
+      currentCanvas = track.querySelector('.waveform');
+
+      // move the shared audio element into this track's panel
+      panel.appendChild(player);
+
+      const src = track.getAttribute('data-src');
+      player.src = src;
+
+      const speedSelect = panel.querySelector('.speed-select');
+      player.playbackRate = parseFloat(speedSelect.value);
+      speedSelect.onchange = () => {
+        player.playbackRate = parseFloat(speedSelect.value);
+      };
+
+      const seekBar = panel.querySelector('.seek-bar');
+      seekBar.oninput = () => {
+        if (player.duration > 0) {
+          player.currentTime = (parseFloat(seekBar.value) / 100) * player.duration;
+        }
+      };
+
+      const volumeBar = panel.querySelector('.volume-bar');
+      const muteBtn = panel.querySelector('.mute-btn');
+      volumeBar.oninput = () => {
+        player.volume = parseFloat(volumeBar.value);
+        player.muted = (player.volume === 0);
+        updateUI(track);
+      };
+      muteBtn.onclick = (e) => {
+        e.stopPropagation();
+        const wrap = muteBtn.closest('.volume-wrap');
+        wrap.classList.toggle('open');
+      };
+
+      const playPause = panel.querySelector('.play-pause');
+      playPause.onclick = (e) => {
+        e.stopPropagation();
+        if (player.paused) player.play();
+        else player.pause();
+      };
+
+      try { setupAudio(); } catch (e) { /* ignore */ }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      player.play();
+
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(drawWaveform);
+    }
+
+    tracks.forEach(track => {
+      const playTrigger = track.querySelector('.play-trigger');
+      const actionLinks = track.querySelectorAll('.action-btn');
+
+      if (playTrigger) {
+        playTrigger.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          playTrack(track);
+        });
+      }
+
+      track.addEventListener('click', (e) => {
+        if (e.target.closest('.player-panel') || e.target.closest('.track-actions')) return;
+        playTrack(track);
+      });
+
+      track.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          playTrack(track);
+        }
+      });
+
+      actionLinks.forEach(link => {
+        if (!link.classList.contains('play-trigger')) {
+          link.addEventListener('click', (e) => {
+            e.stopPropagation();
+          });
+        }
+      });
+    });
+
+    // close volume popup when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.volume-wrap')) {
+        document.querySelectorAll('.volume-wrap.open').forEach(w => w.classList.remove('open'));
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (currentTrack) {
+          if (player.paused) player.play();
+          else player.pause();
+        } else if (tracks.length) {
+          playTrack(tracks[0]);
+        }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (player.duration) player.currentTime = Math.min(player.duration, player.currentTime + 5);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (player.duration) player.currentTime = Math.max(0, player.currentTime - 5);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        player.volume = Math.min(1, player.volume + 0.1);
+        player.muted = (player.volume === 0);
+        if (currentTrack) updateUI(currentTrack);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        player.volume = Math.max(0, player.volume - 0.1);
+        player.muted = (player.volume === 0);
+        if (currentTrack) updateUI(currentTrack);
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        player.muted = !player.muted;
+        if (currentTrack) updateUI(currentTrack);
+      } else if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        playNext();
+      } else if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        playPrev();
+      }
+    });
+
+    player.addEventListener('timeupdate', () => {
+      if (currentTrack) updateUI(currentTrack);
+    });
+    player.addEventListener('loadedmetadata', () => {
+      if (currentTrack) updateUI(currentTrack);
+    });
+    player.addEventListener('play', () => {
+      if (currentTrack) updateUI(currentTrack);
+      if (!rafId) rafId = requestAnimationFrame(drawWaveform);
+    });
+    player.addEventListener('pause', () => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (currentTrack) updateUI(currentTrack);
+    });
+    player.addEventListener('ended', () => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      document.querySelectorAll('.volume-wrap.open').forEach(w => w.classList.remove('open'));
+      const i = currentTrack ? trackIndex(currentTrack) : -1;
+      if (i >= 0 && i < tracks.length - 1) {
+        playTrack(tracks[i + 1]);
+      } else {
+        tracks.forEach(t => t.classList.remove('active'));
+        currentTrack = null;
+        currentCanvas = null;
+        document.title = '💿 Music — somespace';
+        audioHost.appendChild(player);
+      }
+    });
+  </script>
 </body>
 
 <footer>
   <br />
 </footer>
-
 </html>
