@@ -76,6 +76,7 @@
     .track.active {
       background-color: rgb(0, 0, 0);
       border-color: rgb(255, 252, 240);
+      box-shadow: 0 0 0 2px rgb(255, 252, 240), 0 0 12px rgba(255, 252, 240, 0.35);
     }
 
     .track-info {
@@ -86,6 +87,10 @@
 
     .track-title {
       font-weight: bold;
+      color: rgb(150, 150, 150);
+    }
+
+    .track.active .track-title {
       color: rgb(255, 252, 240);
     }
 
@@ -109,13 +114,20 @@
       appearance: none;
       color: rgb(255, 252, 240);
       font-size: 20px;
-      padding: 0px 0px 1px 0px;
+      padding: 0 4px;
+      height: 28px;
+      min-width: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 6px;
       cursor: pointer;
       text-decoration: none;
       font-family: Helvetica, sans-serif;
       font-variant-emoji: emoji;
       outline: none;
+      box-sizing: border-box;
+      vertical-align: middle;
     }
 
     .play-trigger:hover,
@@ -131,9 +143,13 @@
       left: 0;
       right: 0;
       background-color: rgb(10, 10, 10);
-      border-top: 2px solid rgb(150, 150, 150);
-      padding: 8px 12px;
+      padding: 4px 8px;
       z-index: 10;
+      display: none;
+    }
+
+    .player-bar.visible {
+      display: block;
     }
 
     .player-bar-inner {
@@ -145,7 +161,7 @@
       font-size: 0.85em;
       color: rgb(255, 252, 240);
       font-weight: bold;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
       text-align: left;
       white-space: nowrap;
       overflow: hidden;
@@ -154,26 +170,37 @@
 
     .waveform {
       width: 100%;
-      height: 40px;
+      height: 120px;
       border-radius: 4px;
       background-color: rgb(0, 0, 0);
-      margin: 4px 0;
+      margin: 2px 0;
     }
 
     .player-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin: 4px 0;
+      gap: 4px;
+      margin: 2px 0;
       font-size: small;
       flex-wrap: wrap;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 0px;
     }
 
     .time-display {
       font-size: 0.8em;
       color: rgb(160, 160, 160);
       white-space: nowrap;
-      min-width: 72px;
+      min-width: 34px;
+      margin: 0 2px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
     }
 
     .seek-bar {
@@ -215,12 +242,19 @@
       appearance: none;
       color: rgb(255, 252, 240);
       font-size: 20px;
-      padding: 0px 0px 1px 0px;
+      padding: 0 4px;
+      height: 28px;
+      min-width: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 6px;
       cursor: pointer;
       font-family: Helvetica, sans-serif;
       font-variant-emoji: emoji;
       outline: none;
+      box-sizing: border-box;
+      vertical-align: middle;
     }
 
     .ctrl-btn:hover {
@@ -288,10 +322,13 @@
       color: rgb(255, 252, 240);
       border: 1px solid rgb(150, 150, 150);
       border-radius: 6px;
-      padding: 2px 6px;
+      padding: 0 6px;
+      height: 28px;
       font-family: Helvetica, sans-serif;
       font-size: small;
       outline: none;
+      box-sizing: border-box;
+      vertical-align: middle;
     }
 
     * {
@@ -409,14 +446,18 @@
     </div>
   </div>
 
-  <div class="player-bar">
+  <div class="player-bar" id="playerBar">
     <canvas class="waveform" id="waveform"></canvas>
     <div class="player-bar-inner">
-      <div class="now-playing" id="nowPlaying">- select a track -</div>
       <div class="player-row">
-        <button class="ctrl-btn play-pause" id="playPause" aria-label="Play/Pause">▶️</button>
-        <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+        <div class="transport">
+          <button class="ctrl-btn" id="prevBtn" aria-label="Previous">⏮️</button>
+          <button class="ctrl-btn play-pause" id="playPause" aria-label="Play/Pause">▶️</button>
+          <button class="ctrl-btn" id="nextBtn" aria-label="Next">⏭️</button>
+        </div>
+        <span class="time-display" id="timeCurrent">0:00</span>
         <input type="range" class="seek-bar" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+        <span class="time-display" id="timeTotal">0:00</span>
         <div class="volume-wrap" id="volumeWrap">
           <button class="ctrl-btn mute-btn" id="muteBtn" aria-label="Mute/Unmute">🔊</button>
           <div class="volume-popup">
@@ -441,13 +482,16 @@
     const tracks = Array.from(document.querySelectorAll('.track'));
     const player = document.getElementById('audioPlayer');
     const waveform = document.getElementById('waveform');
-    const timeDisplay = document.getElementById('timeDisplay');
     const seekBar = document.getElementById('seekBar');
     const volumeBar = document.getElementById('volumeBar');
     const muteBtn = document.getElementById('muteBtn');
     const playPause = document.getElementById('playPause');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const timeCurrent = document.getElementById('timeCurrent');
+    const timeTotal = document.getElementById('timeTotal');
     const speedSelect = document.getElementById('speedSelect');
-    const nowPlaying = document.getElementById('nowPlaying');
+    const playerBar = document.getElementById('playerBar');
     const volumeWrap = document.getElementById('volumeWrap');
 
     let audioCtx = null;
@@ -513,7 +557,8 @@
     function updateUI() {
       const cur = player.currentTime;
       const dur = player.duration;
-      timeDisplay.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+      timeCurrent.textContent = fmtTime(cur);
+      timeTotal.textContent = fmtTime(dur);
       if (dur > 0) seekBar.value = (cur / dur) * 100;
       playPause.textContent = player.paused ? '▶️' : '⏸️';
       muteBtn.textContent = player.muted || player.volume === 0 ? '🔇' : '🔊';
@@ -525,10 +570,10 @@
       track.classList.add('active');
       currentTrack = track;
       currentTrackIndex = tracks.indexOf(track);
+      playerBar.classList.add('visible');
 
       const title = track.dataset.title;
       const src = track.dataset.src;
-      nowPlaying.textContent = title;
       document.title = title + ' — somespace';
 
       player.src = src;
@@ -560,12 +605,14 @@
 
     function playNext() {
       if (tracks.length === 0) return;
-      const next = (currentTrackIndex + 1) % tracks.length;
+      const base = currentTrackIndex < 0 ? -1 : currentTrackIndex;
+      const next = (base + 1) % tracks.length;
       playTrack(tracks[next]);
     }
 
     function playPrev() {
       if (tracks.length === 0) return;
+      if (currentTrackIndex < 0) { playTrack(tracks[0]); return; }
       const prev = (currentTrackIndex - 1 + tracks.length) % tracks.length;
       playTrack(tracks[prev]);
     }
@@ -598,8 +645,19 @@
 
     // controls
     playPause.addEventListener('click', () => {
+      if (!currentTrack && tracks.length) { playTrack(tracks[0]); return; }
       if (player.paused) player.play();
       else player.pause();
+    });
+
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playPrev();
+    });
+
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playNext();
     });
 
     seekBar.addEventListener('input', () => {
@@ -666,6 +724,7 @@
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       if (e.key === ' ') {
         e.preventDefault();
+        if (!currentTrack && tracks.length) { playTrack(tracks[0]); return; }
         if (player.paused) player.play();
         else player.pause();
       } else if (e.key === 'ArrowRight') {
@@ -697,8 +756,8 @@
       }
     });
 
-    // init: select first track (don't auto-play)
-    if (tracks.length) selectTrack(tracks[0]);
+    // init: keep player hidden until a track is selected
+
   </script>
 </body>
 
