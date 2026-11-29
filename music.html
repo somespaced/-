@@ -176,9 +176,9 @@
 
     .waveform {
       width: 100%;
-      height: 120px;
+      height: 220px;
       border-radius: 4px;
-      background-color: rgb(0, 0, 0);
+      background-color: transparent;
       display: block;
       cursor: pointer;
     }
@@ -537,8 +537,11 @@
     let currentTrackIndex = -1;
 
     let waveformMode = localStorage.getItem('wfMode') || 'waveform';
-    let waveformHeight = parseInt(localStorage.getItem('wfHeight')) || 120;
+    let waveformHeight = parseInt(localStorage.getItem('wfHeight')) || 220;
     waveform.style.height = waveformHeight + 'px';
+    let offCanvas = null;
+    let offCtx = null;
+    let specImg = null;
     let resizing = false;
     let resizeStartY = 0;
     let resizeStartH = 0;
@@ -550,7 +553,7 @@
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       sourceNode = audioCtx.createMediaElementSource(player);
       analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 2048;
+      analyser.fftSize = 4096;
       analyser.smoothingTimeConstant = 0.85;
       sourceNode.connect(analyser);
       analyser.connect(audioCtx.destination);
@@ -576,29 +579,78 @@
         ctx.scale(dpr, dpr);
       }
 
-      ctx.fillStyle = 'rgb(0, 0, 0)';
-      ctx.fillRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
 
       if (waveformMode === 'spectrum') {
+        const dw = waveform.width;
+        const dh = waveform.height;
+        if (dw <= 0 || dh <= 0) return;
         const data = new Uint8Array(analyser.frequencyBinCount);
         analyser.getByteFrequencyData(data);
         const binWidth = audioCtx.sampleRate / analyser.fftSize;
         const minFreq = 20;
         const maxFreq = Math.min(20000, audioCtx.sampleRate / 2);
-        const BARS = 48;
-        const barW = w / BARS;
-        for (let i = 0; i < BARS; i++) {
-          const f0 = minFreq * Math.pow(maxFreq / minFreq, i / BARS);
-          const f1 = minFreq * Math.pow(maxFreq / minFreq, (i + 1) / BARS);
-          const b0 = Math.max(0, Math.floor(f0 / binWidth));
-          const b1 = Math.min(data.length, Math.ceil(f1 / binWidth));
-          let sum = 0, cnt = 0;
-          for (let b = b0; b < b1; b++) { sum += data[b]; cnt++; }
-          const val = cnt ? sum / cnt : 0;
-          const barH = (val / 255) * h;
-          ctx.fillStyle = 'rgb(255, 252, 240)';
-          ctx.fillRect(i * barW + 1, h - barH, barW - 2, barH);
+        const step = 1;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        // persistent image buffer
+        if (!specImg || specImg.width !== dw || specImg.height !== dh) {
+          specImg = ctx.createImageData(dw, dh);
         }
+        const buf = specImg.data;
+        // shift left by step pixels
+        const rowBytes = dw * 4;
+        for (let y = 0; y < dh; y++) {
+          const base = y * rowBytes;
+          for (let x = 0; x < dw - step; x++) {
+            const src = base + (x + step) * 4;
+            const dst = base + x * 4;
+            buf[dst] = buf[src];
+            buf[dst + 1] = buf[src + 1];
+            buf[dst + 2] = buf[src + 2];
+            buf[dst + 3] = buf[src + 3];
+          }
+        }
+        // fill right strip with new column (high freq at top), purple->orange->yellow
+        // mel scale: more resolution for low/bass frequencies
+        const melMin = 2595 * Math.log10(1 + minFreq / 700);
+        const melMax = 2595 * Math.log10(1 + maxFreq / 700);
+        for (let row = 0; row < dh; row++) {
+          const tt = 1 - row / (dh - 1 || 1);
+          const mel = melMin + tt * (melMax - melMin);
+          const freq = 700 * (Math.pow(10, mel / 2595) - 1);
+          const bin = Math.floor(freq / binWidth);
+          const val = (bin >= 0 && bin < data.length) ? data[bin] : 0;
+          const norm = Math.sqrt(val / 255);
+          let r, g, b, a = 255;
+          if (norm < 0.08) {
+            r = 0; g = 0; b = 0; a = 0;
+          } else if (norm < 0.5) {
+            const t = (norm - 0.08) / 0.42;
+            r = Math.floor(60 + t * 68);
+            g = Math.floor(0 + t * 20);
+            b = Math.floor(100 + t * 28);
+          } else if (norm < 0.75) {
+            const t = (norm - 0.5) / 0.25;
+            r = Math.floor(128 + t * 100);
+            g = Math.floor(20 + t * 60);
+            b = Math.floor(128 - t * 100);
+          } else {
+            const t = (norm - 0.75) / 0.25;
+            r = Math.floor(228 + t * 27);
+            g = Math.floor(80 + t * 175);
+            b = Math.floor(28 - t * 28);
+          }
+          for (let sx = dw - step; sx < dw; sx++) {
+            const idx = (row * dw + sx) * 4;
+            buf[idx] = r;
+            buf[idx + 1] = g;
+            buf[idx + 2] = b;
+            buf[idx + 3] = a;
+          }
+        }
+        ctx.putImageData(specImg, 0, 0);
+        ctx.restore();
       } else {
         const bufferLength = analyser.fftSize;
         const data = new Uint8Array(bufferLength);
@@ -663,7 +715,7 @@
       if (!resizing) return;
       const dy = resizeStartY - e.clientY;
       if (Math.abs(dy) > 3) resizeHappened = true;
-      const newH = Math.max(40, Math.min(320, resizeStartH + dy));
+      const newH = Math.max(60, Math.min(400, resizeStartH + dy));
       waveform.style.height = newH + 'px';
     });
 
