@@ -518,7 +518,6 @@
     const waveform = document.getElementById('waveform');
     const resizeHandle = document.getElementById('resizeHandle');
     const seekBar = document.getElementById('seekBar');
-    waveform.style.height = waveformHeight + 'px';
     const volumeBar = document.getElementById('volumeBar');
     const muteBtn = document.getElementById('muteBtn');
     const playPause = document.getElementById('playPause');
@@ -539,6 +538,7 @@
 
     let waveformMode = localStorage.getItem('wfMode') || 'waveform';
     let waveformHeight = parseInt(localStorage.getItem('wfHeight')) || 120;
+    waveform.style.height = waveformHeight + 'px';
     let resizing = false;
     let resizeStartY = 0;
     let resizeStartH = 0;
