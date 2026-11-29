@@ -168,18 +168,47 @@
       text-overflow: ellipsis;
     }
 
+    .waveform-wrap {
+      position: relative;
+      width: 100%;
+      margin: 2px 0;
+    }
+
     .waveform {
       width: 100%;
       height: 120px;
       border-radius: 4px;
       background-color: rgb(0, 0, 0);
-      margin: 2px 0;
+      display: block;
+      cursor: pointer;
+    }
+
+    .resize-handle {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      cursor: ns-resize;
+      background: rgba(255, 252, 240, 0.12);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .resize-handle:hover {
+      background: rgba(255, 252, 240, 0.3);
+    }
+
+    .wf-hint {
+      font-size: x-small;
+      color: rgb(120, 120, 120);
+      text-align: center;
+      margin: 2px 0 0;
     }
 
     .player-row {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       margin: 2px 0;
       font-size: small;
       flex-wrap: wrap;
@@ -195,8 +224,9 @@
       font-size: 0.8em;
       color: rgb(160, 160, 160);
       white-space: nowrap;
-      min-width: 34px;
-      margin: 0 2px;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
       height: 28px;
       display: inline-flex;
       align-items: center;
@@ -447,7 +477,10 @@
   </div>
 
   <div class="player-bar" id="playerBar">
-    <canvas class="waveform" id="waveform"></canvas>
+    <div class="waveform-wrap" id="waveformWrap">
+      <canvas class="waveform" id="waveform"></canvas>
+      <div class="resize-handle" id="resizeHandle"></div>
+    </div>
     <div class="player-bar-inner">
       <div class="player-row">
         <div class="transport">
@@ -480,9 +513,12 @@
 
   <script>
     const tracks = Array.from(document.querySelectorAll('.track'));
+    console.log('tracks found:', tracks.length);
     const player = document.getElementById('audioPlayer');
     const waveform = document.getElementById('waveform');
+    const resizeHandle = document.getElementById('resizeHandle');
     const seekBar = document.getElementById('seekBar');
+    waveform.style.height = waveformHeight + 'px';
     const volumeBar = document.getElementById('volumeBar');
     const muteBtn = document.getElementById('muteBtn');
     const playPause = document.getElementById('playPause');
@@ -500,6 +536,14 @@
     let wafRaf = null;
     let currentTrack = null;
     let currentTrackIndex = -1;
+
+    let waveformMode = localStorage.getItem('wfMode') || 'waveform';
+    let waveformHeight = parseInt(localStorage.getItem('wfHeight')) || 120;
+    let resizing = false;
+    let resizeStartY = 0;
+    let resizeStartH = 0;
+    let resizeHappened = false;
+    let mouseDownPos = null;
 
     function setupAudio() {
       if (audioCtx) return;
@@ -531,27 +575,50 @@
         waveform.height = h * dpr;
         ctx.scale(dpr, dpr);
       }
-      const bufferLength = analyser.fftSize;
-      const data = new Uint8Array(bufferLength);
-      analyser.getByteTimeDomainData(data);
 
       ctx.fillStyle = 'rgb(0, 0, 0)';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgb(255, 252, 240)';
-      ctx.beginPath();
-      const sliceWidth = w / (bufferLength - 1);
-      let x = 0;
-      for (let i = 0; i < bufferLength; i++) {
-        const v = data[i] / 128.0;
-        const y = (v * h) / 2;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-        x += sliceWidth;
+      if (waveformMode === 'spectrum') {
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+        const binWidth = audioCtx.sampleRate / analyser.fftSize;
+        const minFreq = 20;
+        const maxFreq = Math.min(20000, audioCtx.sampleRate / 2);
+        const BARS = 48;
+        const barW = w / BARS;
+        for (let i = 0; i < BARS; i++) {
+          const f0 = minFreq * Math.pow(maxFreq / minFreq, i / BARS);
+          const f1 = minFreq * Math.pow(maxFreq / minFreq, (i + 1) / BARS);
+          const b0 = Math.max(0, Math.floor(f0 / binWidth));
+          const b1 = Math.min(data.length, Math.ceil(f1 / binWidth));
+          let sum = 0, cnt = 0;
+          for (let b = b0; b < b1; b++) { sum += data[b]; cnt++; }
+          const val = cnt ? sum / cnt : 0;
+          const barH = (val / 255) * h;
+          ctx.fillStyle = 'rgb(255, 252, 240)';
+          ctx.fillRect(i * barW + 1, h - barH, barW - 2, barH);
+        }
+      } else {
+        const bufferLength = analyser.fftSize;
+        const data = new Uint8Array(bufferLength);
+        analyser.getByteTimeDomainData(data);
+
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgb(255, 252, 240)';
+        ctx.beginPath();
+        const sliceWidth = w / (bufferLength - 1);
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const v = data[i] / 128.0;
+          const y = (v * h) / 2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += sliceWidth;
+        }
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
       }
-      ctx.lineTo(w, h / 2);
-      ctx.stroke();
     }
 
     function updateUI() {
@@ -579,7 +646,52 @@
       player.src = src;
       player.playbackRate = parseFloat(speedSelect.value);
 
-      // media session
+      // waveform resize + mode toggle
+    let resizeHappened = false;
+    let mouseDownPos = null;
+
+    resizeHandle.addEventListener('mousedown', (e) => {
+      resizing = true;
+      resizeHappened = false;
+      resizeStartY = e.clientY;
+      resizeStartH = waveform.clientHeight;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!resizing) return;
+      const dy = resizeStartY - e.clientY;
+      if (Math.abs(dy) > 3) resizeHappened = true;
+      const newH = Math.max(40, Math.min(320, resizeStartH + dy));
+      waveform.style.height = newH + 'px';
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!resizing) return;
+      resizing = false;
+      localStorage.setItem('wfHeight', waveform.clientHeight);
+    });
+
+    waveform.addEventListener('mousedown', (e) => {
+      mouseDownPos = { x: e.clientX, y: e.clientY, t: Date.now() };
+    });
+
+    waveform.addEventListener('mouseup', (e) => {
+      if (resizing || resizeHappened) { resizeHappened = false; return; }
+      if (mouseDownPos) {
+        const dx = Math.abs(e.clientX - mouseDownPos.x);
+        const dy = Math.abs(e.clientY - mouseDownPos.y);
+        const dt = Date.now() - mouseDownPos.t;
+        if (dx < 5 && dy < 5 && dt < 300) {
+          waveformMode = waveformMode === 'waveform' ? 'spectrum' : 'waveform';
+          localStorage.setItem('wfMode', waveformMode);
+        }
+      }
+      mouseDownPos = null;
+    });
+
+    // media session
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: title,
@@ -628,6 +740,7 @@
         });
       }
       track.addEventListener('click', (e) => {
+        console.log('track clicked:', track.dataset.title);
         if (e.target.closest('.track-actions')) return;
         playTrack(track);
       });
