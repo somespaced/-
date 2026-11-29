@@ -447,7 +447,6 @@
     const muteBtn = document.getElementById('muteBtn');
     const playPause = document.getElementById('playPause');
     const speedSelect = document.getElementById('speedSelect');
-    const downloadLink = document.getElementById('downloadLink');
     const nowPlaying = document.getElementById('nowPlaying');
     const volumeWrap = document.getElementById('volumeWrap');
 
@@ -531,7 +530,6 @@
       const src = track.dataset.src;
       nowPlaying.textContent = title;
       document.title = title + ' — somespace';
-      downloadLink.href = src;
 
       player.src = src;
       player.playbackRate = parseFloat(speedSelect.value);
@@ -553,13 +551,9 @@
 
     function playTrack(track) {
       selectTrack(track);
-      try { setupAudio(); } catch (e) { console.error('setupAudio error:', e); }
+      try { setupAudio(); } catch (e) { /* ignore */ }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-      player.play().then(() => {
-        console.log('playing:', player.src);
-      }).catch((e) => {
-        console.error('play() failed:', e);
-      });
+      player.play();
       if (wafRaf) cancelAnimationFrame(wafRaf);
       wafRaf = requestAnimationFrame(drawWaveform);
     }
