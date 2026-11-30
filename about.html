@@ -98,18 +98,6 @@
         color: rgb(255, 252, 240);
       }
 
-      .copy-status {
-        display: inline-block;
-        color: rgb(180, 215, 255);
-        opacity: 0;
-        transition: opacity 0.6s ease;
-        margin-bottom: 6px;
-      }
-
-      .copy-status.show {
-        opacity: 1;
-      }
-
       .zoom-overlay {
         display: none;
         position: fixed;
@@ -164,8 +152,6 @@
     <br /><br />
     This site does not use cookies, trackers, ads, or collect data without your explicit consent.
     <br /></p><br />
-  <small id="copyStatus" class="copy-status">copied</small>
-  <br />
   <button id="copyEmailBtn" class="copy-email-btn" type="button">
     <strong>Email 📧:</strong> somespacecontact [@] gmail [dot] com
   </button>
@@ -208,7 +194,6 @@
 
   // copy email to clipboard
   const btn = document.getElementById('copyEmailBtn');
-  const status = document.getElementById('copyStatus');
   if (btn) {
     btn.addEventListener('click', async () => {
       const email = 'somespacecontact@gmail.com';
@@ -222,16 +207,14 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      if (status) {
-        status.classList.remove('show');
-        // force reflow to restart transition
-        void status.offsetWidth;
-        status.classList.add('show');
-        clearTimeout(status._t);
-        status._t = setTimeout(() => {
-          status.classList.remove('show');
-        }, 2000);
-      }
+      const original = btn.innerHTML;
+      btn.innerHTML = '<strong>copied</strong>';
+      btn.disabled = true;
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => {
+        btn.innerHTML = original;
+        btn.disabled = false;
+      }, 2000);
     });
   }
 })();
