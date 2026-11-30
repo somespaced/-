@@ -871,7 +871,9 @@
     // hide/show all UI
     hideUiBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      console.log('hide-ui clicked; hidden before:', document.body.classList.contains('ui-hidden'));
       document.body.classList.toggle('ui-hidden');
+      console.log('hidden after:', document.body.classList.contains('ui-hidden'));
     });
 
     // media session
