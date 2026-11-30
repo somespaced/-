@@ -665,6 +665,7 @@
     let analyser = null;
     let sourceNode = null;
     let wafRaf = null;
+    let lastDraw = 0;
     let currentTrack = null;
     let currentTrackIndex = -1;
 
@@ -676,7 +677,7 @@
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       sourceNode = audioCtx.createMediaElementSource(player);
       analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 4096;
+      analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0.85;
       sourceNode.connect(analyser);
       analyser.connect(audioCtx.destination);
@@ -690,7 +691,24 @@
     }
 
     function drawWaveform() {
-      wafRaf = requestAnimationFrame(drawWaveform);
+      // off mode: clear and stop
+      if (waveformMode === 'off') {
+        const ctx = bgVisualizer.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, bgVisualizer.width, bgVisualizer.height);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+        return;
+      }
+      // throttle to ~30fps to reduce CPU load
+      const now = performance.now();
+      if (now - lastDraw < 33) {
+        if (!player.paused) wafRaf = requestAnimationFrame(drawWaveform);
+        return;
+      }
+      lastDraw = now;
+      if (!player.paused) wafRaf = requestAnimationFrame(drawWaveform);
       if (!analyser) return;
       const ctx = waveform.getContext('2d');
       const dpr = window.devicePixelRatio || 1;
@@ -705,6 +723,7 @@
       ctx.clearRect(0, 0, w, h);
 
       if (waveformMode === 'off') {
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
         return;
       } else if (waveformMode === 'spectrum') {
         const dw = waveform.width;
@@ -715,7 +734,7 @@
         const binWidth = audioCtx.sampleRate / analyser.fftSize;
         const minFreq = 20;
         const maxFreq = Math.min(20000, audioCtx.sampleRate / 2);
-        const step = 1;
+        const step = 2;
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         // persistent image buffer
@@ -723,18 +742,11 @@
           specImg = ctx.createImageData(dw, dh);
         }
         const buf = specImg.data;
-        // shift left by step pixels
+        // shift left by step pixels (native copyWithin = fast)
         const rowBytes = dw * 4;
         for (let y = 0; y < dh; y++) {
           const base = y * rowBytes;
-          for (let x = 0; x < dw - step; x++) {
-            const src = base + (x + step) * 4;
-            const dst = base + x * 4;
-            buf[dst] = buf[src];
-            buf[dst + 1] = buf[src + 1];
-            buf[dst + 2] = buf[src + 2];
-            buf[dst + 3] = buf[src + 3];
-          }
+          buf.copyWithin(base, base + step * 4, base + dw * 4);
         }
         // fill right strip with new column (high freq at top), purple->orange->yellow
         // mel scale: more resolution for low/bass frequencies
@@ -834,6 +846,10 @@
       if (analyser) {
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
         drawWaveform();
+        // keep animating if playing and mode is not off
+        if (!player.paused && waveformMode !== 'off' && !wafRaf) {
+          wafRaf = requestAnimationFrame(drawWaveform);
+        }
       } else {
         const ctx = bgVisualizer.getContext('2d');
         const w = bgVisualizer.clientWidth;
