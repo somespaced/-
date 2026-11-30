@@ -716,8 +716,11 @@
 
     let audioCtx = null;
     let analyser = null;
+    let gainNode = null;
     let sourceNode = null;
     let wafRaf = null;
+    const GAIN_TARGET = 0.12; // target RMS (~-18 dBFS)
+    const gainCache = {};
     let lastDraw = 0;
     let currentTrack = null;
     let currentTrackIndex = -1;
@@ -728,11 +731,57 @@
       if (audioCtx) return;
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       sourceNode = audioCtx.createMediaElementSource(player);
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = 1;
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 8192;
       analyser.smoothingTimeConstant = 0.85;
-      sourceNode.connect(analyser);
+      sourceNode.connect(gainNode);
+      gainNode.connect(analyser);
       analyser.connect(audioCtx.destination);
+      // load cached gains
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('somespace_gain_')) {
+            gainCache[k.slice('somespace_gain_'.length)] = parseFloat(localStorage.getItem(k));
+          }
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    async function normalizeTrack(src) {
+      if (!audioCtx) return;
+      // cached?
+      if (gainCache[src] != null && isFinite(gainCache[src])) {
+        gainNode.gain.setTargetAtTime(gainCache[src], audioCtx.currentTime, 0.05);
+        return;
+      }
+      try {
+        const res = await fetch(src);
+        const arr = await res.arrayBuffer();
+        const buf = await audioCtx.decodeAudioData(arr);
+        // compute RMS over all channels
+        let sum = 0, cnt = 0;
+        for (let c = 0; c < buf.numberOfChannels; c++) {
+          const data = buf.getChannelData(c);
+          for (let i = 0; i < data.length; i++) {
+            const v = data[i];
+            sum += v * v;
+            cnt++;
+          }
+        }
+        const rms = cnt ? Math.sqrt(sum / cnt) : 0;
+        let gain = rms > 0 ? (GAIN_TARGET / rms) : 1;
+        // clamp
+        gain = Math.max(0.4, Math.min(2.5, gain));
+        gainCache[src] = gain;
+        try { localStorage.setItem('somespace_gain_' + src, String(gain)); } catch (e) {}
+        gainNode.gain.setTargetAtTime(gain, audioCtx.currentTime, 0.05);
+      } catch (e) {
+        // fallback: no normalization
+        gainNode.gain.setTargetAtTime(1, audioCtx.currentTime, 0.05);
+      }
     }
 
     function fmtTime(s) {
@@ -960,9 +1009,10 @@
     }
 
     function playTrack(track) {
-      selectTrack(track);
       try { setupAudio(); } catch (e) { /* ignore */ }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      selectTrack(track);
+      normalizeTrack(track.dataset.src);
       player.play();
       if (reducedMotion) {
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
