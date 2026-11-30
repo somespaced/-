@@ -613,7 +613,9 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      if (waveformMode === 'spectrum') {
+      if (waveformMode === 'off') {
+        return;
+      } else if (waveformMode === 'spectrum') {
         const dw = waveform.width;
         const dh = waveform.height;
         if (dw <= 0 || dh <= 0) return;
@@ -742,6 +744,7 @@
     // hide/show all UI
     hideUiBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      console.log('hide-ui clicked, currently hidden:', document.body.classList.contains('ui-hidden'));
       document.body.classList.toggle('ui-hidden');
     });
 
