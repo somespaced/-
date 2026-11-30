@@ -676,7 +676,7 @@
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       sourceNode = audioCtx.createMediaElementSource(player);
       analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 2048;
+      analyser.fftSize = 8192;
       analyser.smoothingTimeConstant = 0.85;
       sourceNode.connect(analyser);
       analyser.connect(audioCtx.destination);
@@ -727,7 +727,7 @@
         const binWidth = audioCtx.sampleRate / analyser.fftSize;
         const minFreq = 20;
         const maxFreq = Math.min(20000, audioCtx.sampleRate / 2);
-        const step = 2;
+        const step = 1;
         // GPU-accelerated rolling via offscreen back buffer
         if (!offCanvas || offCanvas.width !== dw || offCanvas.height !== dh) {
           offCanvas = document.createElement('canvas');
@@ -741,21 +741,39 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, dw, dh);
         ctx.drawImage(offCanvas, -step, 0);
-        // draw new column (high freq at top)
+        // draw new column (high freq at top), mel scale + vertical interpolation
         const melMin = 2595 * Math.log10(1 + minFreq / 700);
         const melMax = 2595 * Math.log10(1 + maxFreq / 700);
         for (let row = 0; row < dh; row++) {
           const tt = 1 - row / (dh - 1 || 1);
           const mel = melMin + tt * (melMax - melMin);
           const freq = 700 * (Math.pow(10, mel / 2595) - 1);
-          const bin = Math.floor(freq / binWidth);
-          const val = (bin >= 0 && bin < data.length) ? data[bin] : 0;
-          const norm = Math.sqrt(val / 255);
+          const binF = freq / binWidth;
+          const b0 = Math.max(0, Math.min(data.length - 1, Math.floor(binF)));
+          const b1 = Math.min(data.length - 1, b0 + 1);
+          const frac = binF - b0;
+          const val = data[b0] * (1 - frac) + data[b1] * frac;
+          // gamma + slight boost for visibility
+          const norm = Math.pow(val / 255, 0.7);
+          // 5-stop ramp: black -> deep purple -> purple -> orange -> yellow
           let r, g, b, a = 255;
-          if (norm < 0.08) { r = 0; g = 0; b = 0; a = 0; }
-          else if (norm < 0.5) { const t = (norm - 0.08) / 0.42; r = Math.floor(60 + t * 68); g = Math.floor(t * 20); b = Math.floor(100 + t * 28); }
-          else if (norm < 0.75) { const t = (norm - 0.5) / 0.25; r = Math.floor(128 + t * 100); g = Math.floor(20 + t * 60); b = Math.floor(128 - t * 100); }
-          else { const t = (norm - 0.75) / 0.25; r = Math.floor(228 + t * 27); g = Math.floor(80 + t * 175); b = Math.floor(28 - t * 28); }
+          const stops = [
+            { p: 0.0,  c: [0, 0, 0] },
+            { p: 0.12, c: [30, 0, 60] },
+            { p: 0.35, c: [110, 0, 140] },
+            { p: 0.6,  c: [220, 90, 0] },
+            { p: 0.85, c: [255, 200, 0] },
+            { p: 1.0,  c: [255, 245, 180] }
+          ];
+          // find segment
+          let i = 0;
+          while (i < stops.length - 2 && norm > stops[i + 1].p) i++;
+          const s0 = stops[i], s1 = stops[i + 1];
+          const tseg = (norm - s0.p) / (s1.p - s0.p || 1);
+          r = Math.floor(s0.c[0] + (s1.c[0] - s0.c[0]) * tseg);
+          g = Math.floor(s0.c[1] + (s1.c[1] - s0.c[1]) * tseg);
+          b = Math.floor(s0.c[2] + (s1.c[2] - s0.c[2]) * tseg);
+          if (norm < 0.06) a = 0;
           ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (a / 255) + ')';
           ctx.fillRect(dw - step, row, step, 1);
         }
