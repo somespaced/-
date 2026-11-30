@@ -617,6 +617,7 @@
 
   <script>
     const tracks = Array.from(document.querySelectorAll('.track'));
+    let playbackOrder = tracks.slice();
     const player = document.getElementById('audioPlayer');
     const hideUiBtn = document.getElementById('hideUiBtn');
     const bgVisualizer = document.getElementById('bgVisualizer');
@@ -785,7 +786,8 @@
       tracks.forEach(t => t.classList.remove('active'));
       track.classList.add('active');
       currentTrack = track;
-      currentTrackIndex = tracks.indexOf(track);
+      currentTrackIndex = playbackOrder.indexOf(track);
+      if (currentTrackIndex < 0) currentTrackIndex = 0;
       playerBar.classList.add('visible');
       hideUiBtn.classList.add('visible');
 
@@ -836,17 +838,17 @@
     }
 
     function playNext() {
-      if (tracks.length === 0) return;
+      if (playbackOrder.length === 0) return;
       const base = currentTrackIndex < 0 ? -1 : currentTrackIndex;
-      const next = (base + 1) % tracks.length;
-      playTrack(tracks[next]);
+      const next = (base + 1) % playbackOrder.length;
+      playTrack(playbackOrder[next]);
     }
 
     function playPrev() {
-      if (tracks.length === 0) return;
-      if (currentTrackIndex < 0) { playTrack(tracks[0]); return; }
-      const prev = (currentTrackIndex - 1 + tracks.length) % tracks.length;
-      playTrack(tracks[prev]);
+      if (playbackOrder.length === 0) return;
+      if (currentTrackIndex < 0) { playTrack(playbackOrder[0]); return; }
+      const prev = (currentTrackIndex - 1 + playbackOrder.length) % playbackOrder.length;
+      playTrack(playbackOrder[prev]);
     }
 
     // track click -> select (and play)
@@ -879,12 +881,24 @@
     const searchInput = document.getElementById('searchInput');
     const sortButtons = document.querySelectorAll('.sort-btn');
 
+    function rebuildPlaybackOrder() {
+      const list = document.getElementById('trackList');
+      playbackOrder = Array.from(list.querySelectorAll('.track')).filter(t => t.style.display !== 'none');
+      // if current track got filtered out, reset
+      if (currentTrack && playbackOrder.indexOf(currentTrack) < 0) {
+        currentTrackIndex = -1;
+      } else if (currentTrack) {
+        currentTrackIndex = playbackOrder.indexOf(currentTrack);
+      }
+    }
+
     function applyFilter() {
       const q = (searchInput.value || '').toLowerCase().trim();
       tracks.forEach(t => {
         const title = (t.dataset.title || '').toLowerCase();
         t.style.display = (!q || title.includes(q)) ? '' : 'none';
       });
+      rebuildPlaybackOrder();
     }
 
     function sortTracks(mode) {
@@ -903,6 +917,7 @@
       sortButtons.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.sort === mode);
       });
+      rebuildPlaybackOrder();
     }
 
     searchInput.addEventListener('input', applyFilter);
