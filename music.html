@@ -65,7 +65,7 @@
       position: fixed;
       top: 12px;
       right: 12px;
-      z-index: 100;
+      z-index: 1000;
       width: 22px;
       height: 22px;
       padding: 0;
@@ -825,12 +825,40 @@
       player.src = src;
       player.playbackRate = parseFloat(speedSelect.value);
 
-      // toggle visualizer mode on click: waveform -> spectrum -> off -> waveform
-    waveform.addEventListener('click', () => {
+      function cycleVisualizer() {
       if (waveformMode === 'waveform') waveformMode = 'spectrum';
       else if (waveformMode === 'spectrum') waveformMode = 'off';
       else waveformMode = 'waveform';
       localStorage.setItem('wfMode', waveformMode);
+      // render one frame immediately so the change is visible even when paused
+      if (analyser) {
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+        drawWaveform();
+      } else {
+        const ctx = bgVisualizer.getContext('2d');
+        const w = bgVisualizer.clientWidth;
+        const h = bgVisualizer.clientHeight;
+        const dpr = window.devicePixelRatio || 1;
+        if (bgVisualizer.width !== w * dpr || bgVisualizer.height !== h * dpr) {
+          bgVisualizer.width = w * dpr;
+          bgVisualizer.height = h * dpr;
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, bgVisualizer.width, bgVisualizer.height);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    }
+
+    // click on empty (non-interactive) areas toggles the visualizer
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, select, .track, .player-bar-inner, .hide-ui-btn')) return;
+      cycleVisualizer();
+    });
+
+    // keep canvas click working too
+    waveform.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleVisualizer();
     });
 
     // hide/show all UI
@@ -1078,6 +1106,12 @@
       } else if (e.key === 'p' || e.key === 'P') {
         e.preventDefault();
         playPrev();
+      } else if (e.key === 'v' || e.key === 'V') {
+        e.preventDefault();
+        cycleVisualizer();
+      } else if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        document.body.classList.toggle('ui-hidden');
       }
     });
 
