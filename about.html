@@ -77,6 +77,53 @@
         height: 100%;
       }
 
+      .copy-email-btn {
+        width: 86%;
+        max-width: 420px;
+        margin: 4px auto;
+        padding: 10px;
+        border: 4px solid rgb(206, 205, 195);
+        border-radius: 10px;
+        box-sizing: border-box;
+        text-align: center;
+        background-color: rgb(16, 15, 15);
+        color: rgb(206, 205, 195);
+        font-size: medium;
+        font-family: "Helvetica", sans-serif;
+        cursor: pointer;
+      }
+
+      .copy-email-btn:hover {
+        border-color: rgb(255, 252, 240);
+        color: rgb(255, 252, 240);
+      }
+
+      .zoom-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-out;
+      }
+
+      .zoom-overlay.active {
+        display: flex;
+      }
+
+      .zoom-overlay img {
+        max-width: 95vw;
+        max-height: 95vh;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      body img {
+        cursor: zoom-in;
+      }
+
     </style>
 <header><h1><span id="span" style="color: rgb(255, 252, 240);">©
      <a href="./" id="left" style="color: rgb(255, 252, 240);cursor: grab;text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab;text-decoration: none;">space </a></span>
@@ -96,7 +143,7 @@
 <body>  
   <h3>❓ About</h3>
   <p></p>
-  <img src="Media/Images\flashed circuit.webp" alt="HTML5 Icon" loading="lazy" >
+  <img src="Media/Images/flashed circuit.webp" alt="HTML5 Icon" loading="lazy" >
       <h2></h2>
   <p>
     somespace is the the main alias. 
@@ -104,13 +151,12 @@
     Gradually shifting focus sharing music and art along the way.
     <br /><br />
     This site does not use cookies, trackers, ads, or collect data without your explicit consent.
-    <br /></p><br /><p style="      
-      border: 4px solid rgb(206, 205, 195);
-      border-radius: 10px;
-      box-sizing: border-box;
-      text-align: center;">
-    <strong>Email 📧:</strong> somespacecontact [@] gmail [dot] com<br />
-  </p><br /><small>Please review the <a href="./faq">FAQ</a> before emailing.</small><br /><br />
+    <br /></p><br />
+  <button id="copyEmailBtn" class="copy-email-btn" type="button">
+    <strong>Email 📧:</strong> somespacecontact [@] gmail [dot] com
+  </button>
+  <br /><small id="copyStatus" style="display:none; color: rgb(180, 215, 255);">copied to clipboard!</small>
+  <br /><small>Please review the <a href="./faq">FAQ</a> before emailing.</small><br /><br />
   <small>
     <strong>External Links 🔗:</strong>
     <!-- <a href="http://twitch.tv/somespace_">Twitch</a> -
@@ -125,6 +171,52 @@
     
 <br /> 
   <br />
+<script>
+(function() {
+  // click-to-zoom lightbox
+  const imgs = Array.from(document.querySelectorAll('img'));
+  if (imgs.length) {
+    const overlay = document.createElement('div');
+    overlay.className = 'zoom-overlay';
+    const img = document.createElement('img');
+    overlay.appendChild(img);
+    document.body.appendChild(overlay);
+    imgs.forEach(el => {
+      el.addEventListener('click', () => {
+        img.src = el.src;
+        overlay.classList.add('active');
+      });
+    });
+    overlay.addEventListener('click', () => overlay.classList.remove('active'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') overlay.classList.remove('active');
+    });
+  }
+
+  // copy email to clipboard
+  const btn = document.getElementById('copyEmailBtn');
+  const status = document.getElementById('copyStatus');
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      const email = 'somespacecontact@gmail.com';
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      if (status) {
+        status.style.display = 'inline';
+        setTimeout(() => { status.style.display = 'none'; }, 2000);
+      }
+    });
+  }
+})();
+</script>
 </body>
 <footer>
   <br />
