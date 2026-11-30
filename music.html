@@ -919,18 +919,17 @@
       toast._t = setTimeout(() => toast.classList.remove('show'), 1200);
     }
 
+    let uiHiddenState = false;
     hideUiBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       e.preventDefault();
-      const wasHidden = document.body.classList.contains('ui-hidden');
-      if (wasHidden) {
-        document.body.classList.remove('ui-hidden');
-      } else {
-        document.body.classList.add('ui-hidden');
-      }
-      const nowHidden = document.body.classList.contains('ui-hidden');
-      console.log('hide-ui: wasHidden=' + wasHidden + ' nowHidden=' + nowHidden);
-      showToast(nowHidden ? 'UI hidden' : 'UI shown');
+      uiHiddenState = !uiHiddenState;
+      const mw = document.querySelector('.music-wrapper');
+      const title = document.querySelector('h3');
+      if (mw) mw.style.display = uiHiddenState ? 'none' : '';
+      if (title) title.style.display = uiHiddenState ? 'none' : '';
+      document.body.classList.toggle('ui-hidden', uiHiddenState);
+      showToast(uiHiddenState ? 'UI hidden' : 'UI shown');
     });
 
     // media session
