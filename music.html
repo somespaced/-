@@ -42,6 +42,81 @@
       font-family: Helvetica, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     }
 
+    /* FULL-PAGE VISUALIZER BACKGROUND */
+    .bg-visualizer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: auto;
+      background-color: transparent;
+    }
+
+    header,
+    h3,
+    .music-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hide-ui-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 100;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgb(150, 150, 150);
+      border-radius: 4px;
+      cursor: pointer;
+      outline: none;
+      display: none;
+    }
+
+    .hide-ui-btn.visible {
+      display: block;
+    }
+
+    /* let clicks pass through empty areas to the visualizer */
+    header,
+    h3,
+    .music-wrapper {
+      pointer-events: none;
+    }
+
+    header a,
+    header button,
+    .music-wrapper .track,
+    .music-wrapper .track * {
+      pointer-events: auto;
+    }
+
+    .player-bar {
+      pointer-events: none;
+    }
+
+    .player-bar-inner,
+    .player-bar-inner * {
+      pointer-events: auto;
+    }
+
+    .hide-ui-btn:hover {
+      background: rgba(255, 252, 240, 0.15);
+    }
+
+    .hide-ui-btn:hover {
+      background: rgba(255, 252, 240, 0.15);
+    }
+
+    body.ui-hidden .music-wrapper,
+    body.ui-hidden h3 {
+      display: none !important;
+    }
+
     /* MUSIC LAYOUT */
 
     .music-wrapper {
@@ -142,8 +217,8 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background-color: transparent;
-      padding: 4px 8px;
+      background-color: rgb(10, 10, 10);
+      padding: 8px 12px;
       z-index: 10;
       display: none;
     }
@@ -157,6 +232,10 @@
       margin: 0 auto;
     }
 
+    .resize-handle {
+      z-index: 3;
+    }
+
     .now-playing {
       font-size: 0.85em;
       color: rgb(255, 252, 240);
@@ -168,42 +247,6 @@
       text-overflow: ellipsis;
     }
 
-    .waveform-wrap {
-      position: relative;
-      width: 100%;
-      margin: 2px 0;
-    }
-
-    .waveform {
-      width: 100%;
-      height: 220px;
-      border-radius: 4px;
-      background-color: transparent;
-      display: block;
-      cursor: pointer;
-    }
-
-    .resize-handle {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 10px;
-      cursor: ns-resize;
-      background: rgba(255, 252, 240, 0.12);
-      border-radius: 0 0 4px 4px;
-    }
-
-    .resize-handle:hover {
-      background: rgba(255, 252, 240, 0.3);
-    }
-
-    .wf-hint {
-      font-size: x-small;
-      color: rgb(120, 120, 120);
-      text-align: center;
-      margin: 2px 0 0;
-    }
 
     .player-row {
       display: flex;
@@ -377,6 +420,8 @@
 </head>
 
 <body>
+  <canvas id="bgVisualizer" class="bg-visualizer"></canvas>
+  <button id="hideUiBtn" class="hide-ui-btn" aria-label="Hide/show UI"></button>
   <header>
     <h1>
       <span id="span" style="color: rgb(255, 252, 240);">©
@@ -477,10 +522,6 @@
   </div>
 
   <div class="player-bar" id="playerBar">
-    <div class="waveform-wrap" id="waveformWrap">
-      <canvas class="waveform" id="waveform"></canvas>
-      <div class="resize-handle" id="resizeHandle"></div>
-    </div>
     <div class="player-bar-inner">
       <div class="player-row">
         <div class="transport">
@@ -513,10 +554,10 @@
 
   <script>
     const tracks = Array.from(document.querySelectorAll('.track'));
-    console.log('tracks found:', tracks.length);
     const player = document.getElementById('audioPlayer');
-    const waveform = document.getElementById('waveform');
-    const resizeHandle = document.getElementById('resizeHandle');
+    const hideUiBtn = document.getElementById('hideUiBtn');
+    const bgVisualizer = document.getElementById('bgVisualizer');
+    const waveform = bgVisualizer;
     const seekBar = document.getElementById('seekBar');
     const volumeBar = document.getElementById('volumeBar');
     const muteBtn = document.getElementById('muteBtn');
@@ -537,16 +578,7 @@
     let currentTrackIndex = -1;
 
     let waveformMode = localStorage.getItem('wfMode') || 'waveform';
-    let waveformHeight = parseInt(localStorage.getItem('wfHeight')) || 220;
-    waveform.style.height = waveformHeight + 'px';
-    let offCanvas = null;
-    let offCtx = null;
     let specImg = null;
-    let resizing = false;
-    let resizeStartY = 0;
-    let resizeStartH = 0;
-    let resizeHappened = false;
-    let mouseDownPos = null;
 
     function setupAudio() {
       if (audioCtx) return;
@@ -690,6 +722,7 @@
       currentTrack = track;
       currentTrackIndex = tracks.indexOf(track);
       playerBar.classList.add('visible');
+      hideUiBtn.classList.add('visible');
 
       const title = track.dataset.title;
       const src = track.dataset.src;
@@ -698,49 +731,18 @@
       player.src = src;
       player.playbackRate = parseFloat(speedSelect.value);
 
-      // waveform resize + mode toggle
-    let resizeHappened = false;
-    let mouseDownPos = null;
+      // toggle visualizer mode on click: waveform -> spectrum -> off -> waveform
+    waveform.addEventListener('click', () => {
+      if (waveformMode === 'waveform') waveformMode = 'spectrum';
+      else if (waveformMode === 'spectrum') waveformMode = 'off';
+      else waveformMode = 'waveform';
+      localStorage.setItem('wfMode', waveformMode);
+    });
 
-    resizeHandle.addEventListener('mousedown', (e) => {
-      resizing = true;
-      resizeHappened = false;
-      resizeStartY = e.clientY;
-      resizeStartH = waveform.clientHeight;
-      e.preventDefault();
+    // hide/show all UI
+    hideUiBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!resizing) return;
-      const dy = resizeStartY - e.clientY;
-      if (Math.abs(dy) > 3) resizeHappened = true;
-      const newH = Math.max(60, Math.min(400, resizeStartH + dy));
-      waveform.style.height = newH + 'px';
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (!resizing) return;
-      resizing = false;
-      localStorage.setItem('wfHeight', waveform.clientHeight);
-    });
-
-    waveform.addEventListener('mousedown', (e) => {
-      mouseDownPos = { x: e.clientX, y: e.clientY, t: Date.now() };
-    });
-
-    waveform.addEventListener('mouseup', (e) => {
-      if (resizing || resizeHappened) { resizeHappened = false; return; }
-      if (mouseDownPos) {
-        const dx = Math.abs(e.clientX - mouseDownPos.x);
-        const dy = Math.abs(e.clientY - mouseDownPos.y);
-        const dt = Date.now() - mouseDownPos.t;
-        if (dx < 5 && dy < 5 && dt < 300) {
-          waveformMode = waveformMode === 'waveform' ? 'spectrum' : 'waveform';
-          localStorage.setItem('wfMode', waveformMode);
-        }
-      }
-      mouseDownPos = null;
+      document.body.classList.toggle('ui-hidden');
     });
 
     // media session
@@ -792,7 +794,6 @@
         });
       }
       track.addEventListener('click', (e) => {
-        console.log('track clicked:', track.dataset.title);
         if (e.target.closest('.track-actions')) return;
         playTrack(track);
       });
