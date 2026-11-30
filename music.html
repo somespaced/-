@@ -767,7 +767,7 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.putImageData(specImg, 0, 0);
         ctx.restore();
-      } else {} else {
+      } else {
         ctx.clearRect(0, 0, w, h);
         const bufferLength = analyser.fftSize;
         const data = new Uint8Array(bufferLength);
