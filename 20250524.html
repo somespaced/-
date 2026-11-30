@@ -83,6 +83,32 @@
         height: 100%;
       }
 
+       .zoom-overlay {
+         display: none;
+         position: fixed;
+         inset: 0;
+         background: rgba(0, 0, 0, 0.92);
+         z-index: 1000;
+         align-items: center;
+         justify-content: center;
+         cursor: zoom-out;
+       }
+
+       .zoom-overlay.active {
+         display: flex;
+       }
+
+       .zoom-overlay img {
+         max-width: 95vw;
+         max-height: 95vh;
+         object-fit: contain;
+         border-radius: 8px;
+       }
+
+       body img {
+         cursor: zoom-in;
+       }
+
     </style>
 <header><h1><span id="span" style="color: rgb(255, 252, 240);">©
      <a href="./" id="left" style="color: rgb(255, 252, 240);cursor: grab;text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab;text-decoration: none;">space </a></span>
@@ -128,6 +154,25 @@
 
   <br />
   <br />
+<script>
+(function() {
+  const overlay = document.createElement('div');
+  overlay.className = 'zoom-overlay';
+  const img = document.createElement('img');
+  overlay.appendChild(img);
+  document.body.appendChild(overlay);
+  document.querySelectorAll('img').forEach(el => {
+    el.addEventListener('click', () => {
+      img.src = el.src;
+      overlay.classList.add('active');
+    });
+  });
+  overlay.addEventListener('click', () => overlay.classList.remove('active'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') overlay.classList.remove('active');
+  });
+})();
+</script>
 </body>
 <footer>
      <p style="text-align: center;">
