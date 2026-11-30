@@ -2,7 +2,9 @@ const CACHE = 'somespace-v1';
 const ASSETS = [
   '/',
   '/CSS/style.css',
-  '/manifest.json'
+  '/manifest.json',
+  '/Fonts/Heavitas.woff2',
+  '/Media/Images/Square44x44Logo.targetsize-32.webp'
 ];
 
 self.addEventListener('install', (e) => {
