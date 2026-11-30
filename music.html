@@ -871,12 +871,7 @@
     // hide/show all UI
     hideUiBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const mw = document.querySelector('.music-wrapper');
-      console.log('hide-ui clicked; hidden before:', document.body.classList.contains('ui-hidden'),
-        '| mw display:', mw ? getComputedStyle(mw).display : 'none');
       document.body.classList.toggle('ui-hidden');
-      console.log('hidden after:', document.body.classList.contains('ui-hidden'),
-        '| mw display:', mw ? getComputedStyle(mw).display : 'none');
     });
 
     // media session
