@@ -208,13 +208,13 @@
         document.body.removeChild(ta);
       }
       const original = btn.innerHTML;
-      btn.innerHTML = '\U0001f4cb';
+      btn.innerHTML = '📋';
       btn.disabled = true;
       clearTimeout(btn._t);
       btn._t = setTimeout(() => {
         btn.innerHTML = original;
         btn.disabled = false;
-      }, 2000);
+      }, 1250);
     });
   }
 })();
