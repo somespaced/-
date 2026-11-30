@@ -131,6 +131,45 @@
       gap: 8px;
     }
 
+    .search-bar {
+      margin-bottom: 10px;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 6px 10px;
+      background-color: rgb(16, 15, 15);
+      color: rgb(255, 252, 240);
+      border: 1px solid rgb(150, 150, 150);
+      border-radius: 6px;
+      font-family: Helvetica, sans-serif;
+      font-size: small;
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    .sort-buttons {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .sort-btn {
+      background: none;
+      border: 1px solid rgb(150, 150, 150);
+      color: rgb(150, 150, 150);
+      font-size: small;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: Helvetica, sans-serif;
+    }
+
+    .sort-btn.active {
+      color: rgb(255, 252, 240);
+      border-color: rgb(255, 252, 240);
+    }
+
     .track {
       display: flex;
       justify-content: space-between;
@@ -441,6 +480,14 @@
 
   <h3>💿 Music</h3>
   <div class="music-wrapper">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="search tracks..." aria-label="Search tracks">
+      <div class="sort-buttons">
+        <button class="sort-btn" data-sort="date-desc">date ↓</button>
+        <button class="sort-btn" data-sort="date-asc">date ↑</button>
+        <button class="sort-btn" data-sort="name">name</button>
+      </div>
+    </div>
     <div class="track-list" id="trackList">
       <div class="track" data-src="Media/Audio/glide_gleam.mp3" data-title="glide_gleam" data-meta="20260908">
         <div class="track-info">
@@ -811,6 +858,46 @@
         dl.addEventListener('click', (e) => e.stopPropagation());
       }
     });
+
+    // search + sort
+    const searchInput = document.getElementById('searchInput');
+    const sortButtons = document.querySelectorAll('.sort-btn');
+
+    function applyFilter() {
+      const q = (searchInput.value || '').toLowerCase().trim();
+      tracks.forEach(t => {
+        const title = (t.dataset.title || '').toLowerCase();
+        t.style.display = (!q || title.includes(q)) ? '' : 'none';
+      });
+    }
+
+    function sortTracks(mode) {
+      const list = document.getElementById('trackList');
+      const items = Array.from(list.querySelectorAll('.track'));
+      items.sort((a, b) => {
+        if (mode === 'name') {
+          return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        }
+        const da = a.dataset.meta || '';
+        const db = b.dataset.meta || '';
+        if (mode === 'date-asc') return da.localeCompare(db);
+        return db.localeCompare(da); // date-desc default
+      });
+      items.forEach(el => list.appendChild(el));
+      sortButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sort === mode);
+      });
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+    sortButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sortTracks(btn.dataset.sort);
+      });
+    });
+    // default sort: date desc
+    sortTracks('date-desc');
 
     // controls
     playPause.addEventListener('click', () => {
