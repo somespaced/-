@@ -670,7 +670,6 @@
     let currentTrackIndex = -1;
 
     let waveformMode = localStorage.getItem('wfMode') || 'waveform';
-    let specImg = null;
 
     function setupAudio() {
       if (audioCtx) return;
@@ -701,13 +700,7 @@
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
         return;
       }
-      // throttle to ~30fps to reduce CPU load
-      const now = performance.now();
-      if (now - lastDraw < 33) {
-        if (!player.paused) wafRaf = requestAnimationFrame(drawWaveform);
-        return;
-      }
-      lastDraw = now;
+      // 60fps
       if (!player.paused) wafRaf = requestAnimationFrame(drawWaveform);
       if (!analyser) return;
       const ctx = waveform.getContext('2d');
@@ -735,21 +728,20 @@
         const minFreq = 20;
         const maxFreq = Math.min(20000, audioCtx.sampleRate / 2);
         const step = 2;
+        // GPU-accelerated rolling via offscreen back buffer
+        if (!offCanvas || offCanvas.width !== dw || offCanvas.height !== dh) {
+          offCanvas = document.createElement('canvas');
+          offCanvas.width = dw;
+          offCanvas.height = dh;
+          offCtx = offCanvas.getContext('2d');
+        }
+        offCtx.clearRect(0, 0, dw, dh);
+        offCtx.drawImage(waveform, 0, 0);
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        // persistent image buffer
-        if (!specImg || specImg.width !== dw || specImg.height !== dh) {
-          specImg = ctx.createImageData(dw, dh);
-        }
-        const buf = specImg.data;
-        // shift left by step pixels (native copyWithin = fast)
-        const rowBytes = dw * 4;
-        for (let y = 0; y < dh; y++) {
-          const base = y * rowBytes;
-          buf.copyWithin(base, base + step * 4, base + dw * 4);
-        }
-        // fill right strip with new column (high freq at top), purple->orange->yellow
-        // mel scale: more resolution for low/bass frequencies
+        ctx.clearRect(0, 0, dw, dh);
+        ctx.drawImage(offCanvas, -step, 0);
+        // draw new column (high freq at top)
         const melMin = 2595 * Math.log10(1 + minFreq / 700);
         const melMax = 2595 * Math.log10(1 + maxFreq / 700);
         for (let row = 0; row < dh; row++) {
@@ -760,35 +752,16 @@
           const val = (bin >= 0 && bin < data.length) ? data[bin] : 0;
           const norm = Math.sqrt(val / 255);
           let r, g, b, a = 255;
-          if (norm < 0.08) {
-            r = 0; g = 0; b = 0; a = 0;
-          } else if (norm < 0.5) {
-            const t = (norm - 0.08) / 0.42;
-            r = Math.floor(60 + t * 68);
-            g = Math.floor(0 + t * 20);
-            b = Math.floor(100 + t * 28);
-          } else if (norm < 0.75) {
-            const t = (norm - 0.5) / 0.25;
-            r = Math.floor(128 + t * 100);
-            g = Math.floor(20 + t * 60);
-            b = Math.floor(128 - t * 100);
-          } else {
-            const t = (norm - 0.75) / 0.25;
-            r = Math.floor(228 + t * 27);
-            g = Math.floor(80 + t * 175);
-            b = Math.floor(28 - t * 28);
-          }
-          for (let sx = dw - step; sx < dw; sx++) {
-            const idx = (row * dw + sx) * 4;
-            buf[idx] = r;
-            buf[idx + 1] = g;
-            buf[idx + 2] = b;
-            buf[idx + 3] = a;
-          }
+          if (norm < 0.08) { r = 0; g = 0; b = 0; a = 0; }
+          else if (norm < 0.5) { const t = (norm - 0.08) / 0.42; r = Math.floor(60 + t * 68); g = Math.floor(t * 20); b = Math.floor(100 + t * 28); }
+          else if (norm < 0.75) { const t = (norm - 0.5) / 0.25; r = Math.floor(128 + t * 100); g = Math.floor(20 + t * 60); b = Math.floor(128 - t * 100); }
+          else { const t = (norm - 0.75) / 0.25; r = Math.floor(228 + t * 27); g = Math.floor(80 + t * 175); b = Math.floor(28 - t * 28); }
+          ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (a / 255) + ')';
+          ctx.fillRect(dw - step, row, step, 1);
         }
-        ctx.putImageData(specImg, 0, 0);
         ctx.restore();
-      } else {
+      } else {} else {
+        ctx.clearRect(0, 0, w, h);
         const bufferLength = analyser.fftSize;
         const data = new Uint8Array(bufferLength);
         analyser.getByteTimeDomainData(data);
