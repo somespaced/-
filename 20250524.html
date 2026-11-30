@@ -105,6 +105,19 @@
          border-radius: 8px;
        }
 
+       .zoom-counter {
+         position: absolute;
+         bottom: 16px;
+         left: 50%;
+         transform: translateX(-50%);
+         color: rgb(206, 205, 195);
+         font-family: Helvetica, sans-serif;
+         font-size: small;
+         background: rgba(0, 0, 0, 0.5);
+         padding: 2px 8px;
+         border-radius: 6px;
+       }
+
        body img {
          cursor: zoom-in;
        }
@@ -156,20 +169,53 @@
   <br />
 <script>
 (function() {
+  const imgs = Array.from(document.querySelectorAll('img'));
+  if (!imgs.length) return;
   const overlay = document.createElement('div');
   overlay.className = 'zoom-overlay';
   const img = document.createElement('img');
+  const counter = document.createElement('div');
+  counter.className = 'zoom-counter';
   overlay.appendChild(img);
+  overlay.appendChild(counter);
   document.body.appendChild(overlay);
-  document.querySelectorAll('img').forEach(el => {
-    el.addEventListener('click', () => {
-      img.src = el.src;
-      overlay.classList.add('active');
-    });
+
+  let currentIndex = 0;
+  let wheelLock = false;
+
+  function show(i) {
+    currentIndex = (i + imgs.length) % imgs.length;
+    img.src = imgs[currentIndex].src;
+    counter.textContent = (currentIndex + 1) + ' / ' + imgs.length;
+    overlay.classList.add('active');
+  }
+
+  function close() {
+    overlay.classList.remove('active');
+  }
+
+  imgs.forEach((el, i) => {
+    el.addEventListener('click', () => show(i));
   });
-  overlay.addEventListener('click', () => overlay.classList.remove('active'));
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close();
+  });
+
+  overlay.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (wheelLock) return;
+    wheelLock = true;
+    if (e.deltaY > 0) show(currentIndex + 1);
+    else if (e.deltaY < 0) show(currentIndex - 1);
+    setTimeout(() => { wheelLock = false; }, 250);
+  }, { passive: false });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') overlay.classList.remove('active');
+    if (!overlay.classList.contains('active')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); show(currentIndex + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); show(currentIndex - 1); }
   });
 })();
 </script>
