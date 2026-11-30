@@ -135,6 +135,11 @@
       pointer-events: auto;
     }
 
+    /* let clicks on gaps between tracks pass through to the visualizer */
+    .track-list {
+      pointer-events: none;
+    }
+
     .player-bar {
       pointer-events: none;
     }
@@ -925,6 +930,14 @@
       const title = track.dataset.title;
       const src = track.dataset.src;
       document.title = title + ' — somespace';
+
+      // reset visualizer buffer so old track's spectrum doesn't persist
+      specImg = null;
+      const vctx = bgVisualizer.getContext('2d');
+      const vdpr = window.devicePixelRatio || 1;
+      vctx.setTransform(1, 0, 0, 1, 0, 0);
+      vctx.clearRect(0, 0, bgVisualizer.width, bgVisualizer.height);
+      vctx.setTransform(vdpr, 0, 0, vdpr, 0, 0);
 
       player.src = src;
       player.playbackRate = parseFloat(speedSelect.value);
