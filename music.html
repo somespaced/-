@@ -670,6 +670,8 @@
     let currentTrackIndex = -1;
 
     let waveformMode = localStorage.getItem('wfMode') || 'waveform';
+    let offCanvas = null;
+    let offCtx = null;
 
     function setupAudio() {
       if (audioCtx) return;
