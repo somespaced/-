@@ -98,6 +98,18 @@
         color: rgb(255, 252, 240);
       }
 
+      .copy-status {
+        display: inline-block;
+        color: rgb(180, 215, 255);
+        opacity: 0;
+        transition: opacity 0.6s ease;
+        margin-bottom: 6px;
+      }
+
+      .copy-status.show {
+        opacity: 1;
+      }
+
       .zoom-overlay {
         display: none;
         position: fixed;
@@ -152,10 +164,11 @@
     <br /><br />
     This site does not use cookies, trackers, ads, or collect data without your explicit consent.
     <br /></p><br />
+  <small id="copyStatus" class="copy-status">copied to clipboard!</small>
+  <br />
   <button id="copyEmailBtn" class="copy-email-btn" type="button">
     <strong>Email 📧:</strong> somespacecontact [@] gmail [dot] com
   </button>
-  <br /><small id="copyStatus" style="display:none; color: rgb(180, 215, 255);">copied to clipboard!</small>
   <br /><small>Please review the <a href="./faq">FAQ</a> before emailing.</small><br /><br />
   <small>
     <strong>External Links 🔗:</strong>
@@ -210,8 +223,14 @@
         document.body.removeChild(ta);
       }
       if (status) {
-        status.style.display = 'inline';
-        setTimeout(() => { status.style.display = 'none'; }, 2000);
+        status.classList.remove('show');
+        // force reflow to restart transition
+        void status.offsetWidth;
+        status.classList.add('show');
+        clearTimeout(status._t);
+        status._t = setTimeout(() => {
+          status.classList.remove('show');
+        }, 2000);
       }
     });
   }
