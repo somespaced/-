@@ -809,7 +809,6 @@
     // hide/show all UI
     hideUiBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      console.log('hide-ui clicked, currently hidden:', document.body.classList.contains('ui-hidden'));
       document.body.classList.toggle('ui-hidden');
     });
 
