@@ -499,9 +499,8 @@
     <div class="search-bar">
       <input type="text" id="searchInput" placeholder="search tracks..." aria-label="Search tracks">
       <div class="sort-buttons">
-        <button class="sort-btn" data-sort="date-desc">date ↓</button>
-        <button class="sort-btn" data-sort="date-asc">date ↑</button>
-        <button class="sort-btn" data-sort="name">name</button>
+        <button class="sort-btn" data-sort="date" id="sortDate">date ↓</button>
+        <button class="sort-btn" data-sort="name" id="sortName">name ↓</button>
       </div>
     </div>
     <div class="track-list" id="trackList">
@@ -876,14 +875,17 @@
       }
     });
 
-    // search + sort
+    // search + sort (cycling buttons)
     const searchInput = document.getElementById('searchInput');
-    const sortButtons = document.querySelectorAll('.sort-btn');
+    const sortDateBtn = document.getElementById('sortDate');
+    const sortNameBtn = document.getElementById('sortName');
+
+    const sortDirs = { date: 'desc', name: 'asc' };
+    let sortKey = 'date';
 
     function rebuildPlaybackOrder() {
       const list = document.getElementById('trackList');
       playbackOrder = Array.from(list.querySelectorAll('.track')).filter(t => t.style.display !== 'none');
-      // if current track got filtered out, reset
       if (currentTrack && playbackOrder.indexOf(currentTrack) < 0) {
         currentTrackIndex = -1;
       } else if (currentTrack) {
@@ -900,34 +902,43 @@
       rebuildPlaybackOrder();
     }
 
-    function sortTracks(mode) {
+    function sortTracks() {
       const list = document.getElementById('trackList');
       const items = Array.from(list.querySelectorAll('.track'));
       items.sort((a, b) => {
-        if (mode === 'name') {
-          return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        if (sortKey === 'name') {
+          const cmp = (a.dataset.title || '').localeCompare(b.dataset.title || '');
+          return sortDirs.name === 'asc' ? cmp : -cmp;
         }
         const da = a.dataset.meta || '';
         const db = b.dataset.meta || '';
-        if (mode === 'date-asc') return da.localeCompare(db);
-        return db.localeCompare(da); // date-desc default
+        const cmp = da.localeCompare(db);
+        return sortDirs.date === 'asc' ? cmp : -cmp;
       });
       items.forEach(el => list.appendChild(el));
-      sortButtons.forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.sort === mode);
-      });
+      // update labels
+      sortDateBtn.textContent = 'date ' + (sortKey === 'date' ? (sortDirs.date === 'desc' ? '\u2193' : '\u2191') : '');
+      sortNameBtn.textContent = 'name ' + (sortKey === 'name' ? (sortDirs.name === 'desc' ? '\u2193' : '\u2191') : '');
+      sortDateBtn.classList.toggle('active', sortKey === 'date');
+      sortNameBtn.classList.toggle('active', sortKey === 'name');
       rebuildPlaybackOrder();
     }
 
     searchInput.addEventListener('input', applyFilter);
-    sortButtons.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        sortTracks(btn.dataset.sort);
-      });
+    sortDateBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (sortKey === 'date') sortDirs.date = sortDirs.date === 'desc' ? 'asc' : 'desc';
+      else sortKey = 'date';
+      sortTracks();
+    });
+    sortNameBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (sortKey === 'name') sortDirs.name = sortDirs.name === 'asc' ? 'desc' : 'asc';
+      else sortKey = 'name';
+      sortTracks();
     });
     // default sort: date desc
-    sortTracks('date-desc');
+    sortTracks();
 
     // controls
     playPause.addEventListener('click', () => {
