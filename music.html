@@ -725,7 +725,7 @@
         const binWidth = audioCtx.sampleRate / analyser.fftSize;
         const minFreq = 20;
         const maxFreq = Math.min(20000, audioCtx.sampleRate / 2);
-        const step = 2;
+        const step = 1;
         // persistent image buffer (rolls left each frame)
         if (!specImg || specImg.width !== dw || specImg.height !== dh) {
           specImg = ctx.createImageData(dw, dh);
