@@ -515,7 +515,7 @@
 <body>
   <canvas id="bgVisualizer" class="bg-visualizer"></canvas>
   <button id="hideUiBtn" class="hide-ui-btn" aria-label="Hide/show UI"></button>
-  <div id="toast" class="toast"></div>
+  <!-- <div id="toast" class="toast"></div> -->
   <header>
     <h1>
       <span id="span" style="color: rgb(255, 252, 240);">©
@@ -900,14 +900,14 @@
     document.addEventListener('click', (e) => {
       if (e.target.closest('button, a, input, select, .track, .player-bar-inner, .hide-ui-btn')) return;
       cycleVisualizer();
-      showToast('visualizer: ' + waveformMode);
+      // showToast('visualizer: ' + waveformMode);
     });
 
     // keep canvas click working too
     waveform.addEventListener('click', (e) => {
       e.stopPropagation();
       cycleVisualizer();
-      showToast('visualizer: ' + waveformMode);
+      // showToast('visualizer: ' + waveformMode);
     });
 
     // hide/show all UI
@@ -929,7 +929,7 @@
       if (mw) mw.style.display = uiHiddenState ? 'none' : '';
       if (title) title.style.display = uiHiddenState ? 'none' : '';
       document.body.classList.toggle('ui-hidden', uiHiddenState);
-      showToast(uiHiddenState ? 'UI hidden' : 'UI shown');
+      // showToast(uiHiddenState ? 'UI hidden' : 'UI shown');
     });
 
     // media session
