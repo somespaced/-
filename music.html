@@ -644,6 +644,7 @@
 
   <script>
     const tracks = Array.from(document.querySelectorAll('.track'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let playbackOrder = tracks.slice();
     const player = document.getElementById('audioPlayer');
     const hideUiBtn = document.getElementById('hideUiBtn');
@@ -690,6 +691,16 @@
     }
 
     function drawWaveform() {
+      if (reducedMotion) {
+        // no animation for reduced-motion users
+        const ctx = bgVisualizer.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, bgVisualizer.width, bgVisualizer.height);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+        return;
+      }
       // off mode: clear and stop
       if (waveformMode === 'off') {
         const ctx = bgVisualizer.getContext('2d');
@@ -883,8 +894,12 @@
       try { setupAudio(); } catch (e) { /* ignore */ }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       player.play();
-      if (wafRaf) cancelAnimationFrame(wafRaf);
-      wafRaf = requestAnimationFrame(drawWaveform);
+      if (reducedMotion) {
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+      } else {
+        if (wafRaf) cancelAnimationFrame(wafRaf);
+        wafRaf = requestAnimationFrame(drawWaveform);
+      }
     }
 
     function playNext() {
@@ -1065,6 +1080,15 @@
       const ctx = waveform.getContext('2d');
       ctx.clearRect(0, 0, waveform.width, waveform.height);
       playNext();
+    });
+
+    // pause visualizer when tab is hidden (battery/CPU savings)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+      } else if (!reducedMotion && !player.paused && waveformMode !== 'off') {
+        if (!wafRaf) wafRaf = requestAnimationFrame(drawWaveform);
+      }
     });
 
     // keyboard shortcuts
