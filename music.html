@@ -61,10 +61,10 @@
       z-index: 1;
     }
 
-    .hide-ui-btn,
-    .vis-toggle-btn {
+    .hide-ui-btn {
       position: fixed;
       top: 12px;
+      right: 12px;
       z-index: 1000;
       width: 32px;
       height: 32px;
@@ -78,25 +78,16 @@
       color: rgb(255, 252, 240);
       font-size: 16px;
       line-height: 1;
+      pointer-events: auto;
     }
 
-    .hide-ui-btn {
-      right: 12px;
-    }
-
-    .vis-toggle-btn {
-      left: 12px;
-    }
-
-    .hide-ui-btn.visible,
-    .vis-toggle-btn.visible {
+    .hide-ui-btn.visible {
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .hide-ui-btn:hover,
-    .vis-toggle-btn:hover {
+    .hide-ui-btn:hover {
       background: rgba(255, 252, 240, 0.2);
       border-color: rgb(255, 252, 240);
     }
@@ -524,7 +515,6 @@
 <body>
   <canvas id="bgVisualizer" class="bg-visualizer"></canvas>
   <button id="hideUiBtn" class="hide-ui-btn" aria-label="Hide/show UI"></button>
-  <button id="visToggleBtn" class="vis-toggle-btn" aria-label="Toggle visualizer">V</button>
   <div id="toast" class="toast"></div>
   <header>
     <h1>
@@ -697,7 +687,6 @@
     let playbackOrder = tracks.slice();
     const player = document.getElementById('audioPlayer');
     const hideUiBtn = document.getElementById('hideUiBtn');
-    const visToggleBtn = document.getElementById('visToggleBtn');
     const toast = document.getElementById('toast');
     const bgVisualizer = document.getElementById('bgVisualizer');
     const waveform = bgVisualizer;
@@ -871,7 +860,6 @@
       if (currentTrackIndex < 0) currentTrackIndex = 0;
       playerBar.classList.add('visible');
       hideUiBtn.classList.add('visible');
-      visToggleBtn.classList.add('visible');
 
       const title = track.dataset.title;
       const src = track.dataset.src;
@@ -910,14 +898,16 @@
 
     // click on empty (non-interactive) areas toggles the visualizer
     document.addEventListener('click', (e) => {
-      if (e.target.closest('button, a, input, select, .track, .player-bar-inner, .hide-ui-btn, .vis-toggle-btn')) return;
+      if (e.target.closest('button, a, input, select, .track, .player-bar-inner, .hide-ui-btn')) return;
       cycleVisualizer();
+      showToast('visualizer: ' + waveformMode);
     });
 
     // keep canvas click working too
     waveform.addEventListener('click', (e) => {
       e.stopPropagation();
       cycleVisualizer();
+      showToast('visualizer: ' + waveformMode);
     });
 
     // hide/show all UI
@@ -933,12 +923,6 @@
       e.stopPropagation();
       document.body.classList.toggle('ui-hidden');
       showToast(document.body.classList.contains('ui-hidden') ? 'UI hidden' : 'UI shown');
-    });
-
-    visToggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      cycleVisualizer();
-      showToast('visualizer: ' + waveformMode);
     });
 
     // media session
