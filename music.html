@@ -715,8 +715,6 @@
         ctx.scale(dpr, dpr);
       }
 
-      ctx.clearRect(0, 0, w, h);
-
       if (waveformMode === 'off') {
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
         return;
