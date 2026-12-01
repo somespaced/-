@@ -792,7 +792,7 @@
           <div class="extra-popup" id="extraControls" role="menu">
             <div class="extra-row">
               <button class="ctrl-btn extra-btn" id="uiToggleBtn" aria-label="Toggle UI" role="menuitem">👁️</button>
-              <button class="ctrl-btn extra-btn" id="visualToggleBtn" aria-label="Toggle visualizer" role="menuitem">🎨</button>
+              <button class="ctrl-btn extra-btn" id="visualToggleBtn" aria-label="Toggle visualizer" role="menuitem">➿</button>
               <button class="ctrl-btn extra-btn palette-btn" id="paletteBtn" aria-label="Color palette" role="menuitem">1</button>
             <select class="speed-select" id="speedSelect" aria-label="Playback speed">
               <option value="0.5">0.5x</option>
@@ -873,8 +873,8 @@
     try {
       const saved = parseInt(localStorage.getItem('somespace_palette'), 10);
       if (!isNaN(saved) && saved >= 0 && saved < paletteOrder.length) paletteIndex = saved;
-      // default to black and white (index 0)
-      if (localStorage.getItem('somespace_palette') === null) paletteIndex = 0;
+      // default to original color (frequencies, index 1)
+      if (localStorage.getItem('somespace_palette') === null) paletteIndex = 1;
     } catch (e) {}
 
     function hexToRgb(hex) {
@@ -1144,7 +1144,7 @@
 
     function visualizerEmoji() {
       if (waveformMode === 'waveform') return '〰️';
-      if (waveformMode === 'spectrum') return '🎨';
+      if (waveformMode === 'spectrum') return '➿';
       return '⛔';
     }
 
@@ -1210,7 +1210,7 @@
 
       const npTitle = document.getElementById('npTitle');
       const npMeta = document.getElementById('npMeta');
-      if (npTitle) npTitle.textContent = '🎵 ' + title;
+      if (npTitle) npTitle.textContent = title;
       if (npMeta) npMeta.textContent = track.dataset.meta || '';
     }
 
@@ -1392,6 +1392,10 @@
         if (!labelVisible) showLabel();
       } else {
         hideLabel();
+      }
+      if (uiToggleBtn) {
+        const icons = ['🔳', '◻️', '▫️'];
+        uiToggleBtn.textContent = icons[uiMode];
       }
     }
 
