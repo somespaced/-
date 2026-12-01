@@ -782,14 +782,7 @@
             <input type="range" class="volume-bar" id="volumeBar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
           </div>
         </div>
-        <select class="speed-select" id="speedSelect" aria-label="Playback speed">
-          <option value="0.5">0.5x</option>
-          <option value="0.75">0.75x</option>
-          <option value="1" selected>1x</option>
-          <option value="1.25">1.25x</option>
-          <option value="1.5">1.5x</option>
-          <option value="2">2x</option>
-        </select>
+
         <div class="more-wrap" id="moreWrap">
           <button class="ctrl-btn more-btn" id="moreBtn" aria-label="More controls" aria-expanded="false" aria-haspopup="true">
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -799,6 +792,14 @@
               <button class="ctrl-btn extra-btn" id="uiToggleBtn" aria-label="Toggle UI" role="menuitem">👁️</button>
               <button class="ctrl-btn extra-btn" id="visualToggleBtn" aria-label="Toggle visualizer" role="menuitem">🎨</button>
               <button class="ctrl-btn extra-btn palette-btn" id="paletteBtn" aria-label="Color palette" role="menuitem">1</button>
+            <select class="speed-select" id="speedSelect" aria-label="Playback speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
               <button class="ctrl-btn extra-btn label-toggle-btn" id="labelToggleBtn" aria-label="Toggle now playing label" role="menuitem">🎵</button>
               <!-- additional visual toggles can be added here -->
             </div>
@@ -1046,6 +1047,15 @@
       // 60fps
       if (!player.paused) wafRaf = requestAnimationFrame(drawWaveform);
       if (!analyser) return;
+      if (!window._frameCount) window._frameCount = 0;
+      window._frameCount++;
+      if (window._frameCount <= 5) {
+        const _td = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(_td);
+        let _max = 0;
+        for (let i = 0; i < _td.length; i++) _max = Math.max(_max, Math.abs(_td[i] - 128));
+        console.log('drawWaveform frame', window._frameCount, 'maxDeviation=', _max);
+      }
       const { dpr, w, h, tw, th } = sizeCanvas(waveform);
       const ctx = waveform.getContext('2d');
 
@@ -1188,6 +1198,9 @@
       vctx.clearRect(0, 0, tw, th);
 
       player.src = src;
+      player.setAttribute('playsinline', '');
+      player.setAttribute('webkit-playsinline', '');
+      try { player.load(); } catch (e) {}
       player.playbackRate = parseFloat(speedSelect.value);
 
       if ('mediaSession' in navigator) {
@@ -1214,6 +1227,7 @@
       selectTrack(track);
       normalizeTrack(track.dataset.src);
       player.play();
+      console.log('playTrack: src=', src, 'audioCtx.state=', audioCtx ? audioCtx.state : 'null', 'analyser=', !!analyser);
       if (reducedMotion) {
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
       } else {
