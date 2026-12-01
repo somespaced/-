@@ -1049,15 +1049,6 @@
       // 60fps
       if (!player.paused) wafRaf = requestAnimationFrame(drawWaveform);
       if (!analyser) return;
-      if (!window._frameCount) window._frameCount = 0;
-      window._frameCount++;
-      if (window._frameCount <= 5) {
-        const _td = new Uint8Array(analyser.fftSize);
-        analyser.getByteTimeDomainData(_td);
-        let _max = 0;
-        for (let i = 0; i < _td.length; i++) _max = Math.max(_max, Math.abs(_td[i] - 128));
-        console.log('drawWaveform frame', window._frameCount, 'maxDeviation=', _max);
-      }
       const { dpr, w, h, tw, th } = sizeCanvas(waveform);
       const ctx = waveform.getContext('2d');
 
@@ -1229,7 +1220,6 @@
       selectTrack(track);
       normalizeTrack(track.dataset.src);
       player.play();
-      console.log('playTrack: src=', src, 'audioCtx.state=', audioCtx ? audioCtx.state : 'null', 'analyser=', !!analyser);
       if (reducedMotion) {
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
       } else {
