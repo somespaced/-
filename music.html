@@ -532,6 +532,8 @@
 
     .now-playing-label {
       position: fixed;
+      left: max(7%, calc(50% - 210px));
+      top: 100px;
       z-index: 1002;
       display: none;
       align-items: center;
@@ -800,7 +802,7 @@
               <option value="1.5">1.5x</option>
               <option value="2">2x</option>
             </select>
-              <button class="ctrl-btn extra-btn label-toggle-btn" id="labelToggleBtn" aria-label="Toggle now playing label" role="menuitem">🎵</button>
+
               <!-- additional visual toggles can be added here -->
             </div>
           </div>
@@ -1217,7 +1219,7 @@
 
       const npTitle = document.getElementById('npTitle');
       const npMeta = document.getElementById('npMeta');
-      if (npTitle) npTitle.textContent = title;
+      if (npTitle) npTitle.textContent = '🎵 ' + title;
       if (npMeta) npMeta.textContent = track.dataset.meta || '';
     }
 
@@ -1385,20 +1387,23 @@
         drawWaveform();
       }
     }
+    let uiHiddenState = false;
+    let uiMode = 0; // 0 = normal, 1 = hidden, 2 = hidden + label
     function toggleUI() {
-      uiHiddenState = !uiHiddenState;
+      uiMode = (uiMode + 1) % 3;
+      const hidden = uiMode !== 0;
+      const showLabelNow = uiMode === 2;
+      uiHiddenState = hidden;
       const mw = document.querySelector('.music-wrapper');
       const title = document.querySelector('h3');
-      if (mw) mw.style.display = uiHiddenState ? 'none' : '';
-      if (title) title.style.display = uiHiddenState ? 'none' : '';
-      document.body.classList.toggle('ui-hidden', uiHiddenState);
-      if (labelToggleBtn) labelToggleBtn.style.display = uiHiddenState ? '' : 'none';
-      if (uiHiddenState) {
-        if (labelVisible) showLabel(); else hideLabel();
+      if (mw) mw.style.display = hidden ? 'none' : '';
+      if (title) title.style.display = hidden ? 'none' : '';
+      document.body.classList.toggle('ui-hidden', hidden);
+      if (hidden && showLabelNow) {
+        if (!labelVisible) showLabel();
       } else {
         hideLabel();
       }
-      if (uiToggleBtn) uiToggleBtn.textContent = uiHiddenState ? '🙈' : '👁️';
     }
 
     function showToast(msg) {
