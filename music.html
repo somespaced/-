@@ -855,6 +855,7 @@
     let currentTrackIndex = -1;
 
     let waveformMode = localStorage.getItem('wfMode') || 'waveform';
+    let specImg = null;
 
     const palettes = {
       frequencies: ["#2d1b69","#6a1b9a","#b02a7a","#f07c2a","#ffe600"],
@@ -1055,31 +1056,46 @@
         const binWidth = audioCtx.sampleRate / analyser.fftSize;
         const minFreq = 20;
         const maxFreq = Math.min(20000, audioCtx.sampleRate / 2);
+        const step = 1;
+        // persistent image buffer (rolls left each frame)
+        if (!specImg || specImg.width !== tw || specImg.height !== th) {
+          specImg = ctx.createImageData(tw, th);
+        }
+        const buf = specImg.data;
+        const rowBytes = tw * 4;
+        // shift left by step pixels (native copyWithin)
+        for (let y = 0; y < th; y++) {
+          const base = y * rowBytes;
+          buf.copyWithin(base, base + step * 4, base + tw * 4);
+        }
+        // fill right strip with new column (high freq at top), mel scale
         const melMin = 2595 * Math.log10(1 + minFreq / 700);
         const melMax = 2595 * Math.log10(1 + maxFreq / 700);
-        const BARS = Math.max(32, Math.min(128, Math.floor(w / 6)));
-        const edges = [];
-        for (let b = 0; b <= BARS; b++) {
-          const mel = melMin + (b / BARS) * (melMax - melMin);
-          const freq = 700 * (Math.pow(10, mel / 2595) - 1);
-          edges.push(freq);
-        }
-        const barW = w / BARS;
         const palette = palettes[paletteOrder[paletteIndex]];
-        for (let b = 0; b < BARS; b++) {
-          const f0 = edges[b];
-          const f1 = edges[b + 1];
-          const b0 = Math.max(0, Math.floor(f0 / binWidth));
-          const b1 = Math.min(data.length, Math.ceil(f1 / binWidth));
-          let sum = 0, cnt = 0;
-          for (let k = b0; k < b1; k++) { sum += data[k]; cnt++; }
-          const val = cnt ? sum / cnt : 0;
+        for (let row = 0; row < th; row++) {
+          const tt = 1 - row / (th - 1 || 1);
+          const mel = melMin + tt * (melMax - melMin);
+          const freq = 700 * (Math.pow(10, mel / 2595) - 1);
+          const binF = freq / binWidth;
+          const b0 = Math.max(0, Math.min(data.length - 1, Math.floor(binF)));
+          const b1 = Math.min(data.length - 1, b0 + 1);
+          const frac = binF - b0;
+          const val = data[b0] * (1 - frac) + data[b1] * frac;
           const norm = Math.sqrt(val / 255);
-          const barH = norm * th;
-          const color = samplePalette(palette, (b + 0.5) / BARS);
-          ctx.fillStyle = 'rgb(' + color.r + ',' + color.g + ',' + color.b + ')';
-          ctx.fillRect(b * barW + 1, th - barH, barW - 2, barH);
+          const c = (norm < 0.08) ? { r: 0, g: 0, b: 0 } : samplePalette(palette, norm);
+          const a = (norm < 0.08) ? 0 : 255;
+          for (let sx = tw - step; sx < tw; sx++) {
+            const idx = (row * tw + sx) * 4;
+            buf[idx] = c.r;
+            buf[idx + 1] = c.g;
+            buf[idx + 2] = c.b;
+            buf[idx + 3] = a;
+          }
         }
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.putImageData(specImg, 0, 0);
+        ctx.restore();
       } else {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
