@@ -61,37 +61,6 @@
       z-index: 1;
     }
 
-    .hide-ui-btn {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 1000;
-      width: 32px;
-      height: 32px;
-      padding: 0;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid rgb(150, 150, 150);
-      border-radius: 6px;
-      cursor: pointer;
-      outline: none;
-      display: none;
-      color: rgb(255, 252, 240);
-      font-size: 16px;
-      line-height: 1;
-      pointer-events: auto;
-    }
-
-    .hide-ui-btn.visible {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .hide-ui-btn:hover {
-      background: rgba(255, 252, 240, 0.2);
-      border-color: rgb(255, 252, 240);
-    }
-
     .toast {
       position: fixed;
       bottom: 80px;
@@ -113,10 +82,6 @@
 
     .toast.show {
       opacity: 1;
-    }
-
-    .hide-ui-btn.visible {
-      display: block;
     }
 
     /* let clicks pass through empty areas to the visualizer */
@@ -147,14 +112,6 @@
     .player-bar-inner,
     .player-bar-inner * {
       pointer-events: auto;
-    }
-
-    .hide-ui-btn:hover {
-      background: rgba(255, 252, 240, 0.15);
-    }
-
-    .hide-ui-btn:hover {
-      background: rgba(255, 252, 240, 0.15);
     }
 
     body.ui-hidden .music-wrapper,
@@ -488,6 +445,148 @@
       vertical-align: middle;
     }
 
+    .more-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .more-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .more-btn .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgb(255, 252, 240);
+      display: block;
+    }
+
+    .more-btn:hover .dot {
+      background: rgb(16, 15, 15);
+    }
+
+    .palette-btn {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      padding: 0;
+      border-radius: 50%;
+      background-color: transparent;
+      background-size: 70%;
+      background-position: center;
+      background-repeat: no-repeat;
+      margin: 4px;
+    }
+
+    .palette-btn:hover {
+      background-color: transparent;
+      transform: scale(1.05);
+    }
+
+    .label-toggle-btn {
+      font-family: "Heavyass", Helvetica, sans-serif;
+      font-size: 14px;
+    }
+
+    #visualToggleBtn {
+      font-family: "Heavyass", Helvetica, sans-serif;
+      font-size: 20px;
+    }
+
+    .extra-popup {
+      display: none;
+      position: absolute;
+      bottom: 100%;
+      right: 0;
+      padding: 8px 6px;
+      background-color: rgb(0, 0, 0);
+      border: 1px solid rgb(150, 150, 150);
+      border-radius: 6px;
+      margin-bottom: 4px;
+      z-index: 5;
+      min-width: 120px;
+    }
+
+    .more-wrap.open .extra-popup {
+      display: block;
+    }
+
+    .extra-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .extra-btn {
+      font-size: 18px;
+    }
+
+    .now-playing-label {
+      position: fixed;
+      z-index: 1002;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 2px solid rgb(255, 252, 240);
+      border-radius: 10px;
+      background-color: rgb(0, 0, 0);
+      color: rgb(255, 252, 240);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      max-width: 80vw;
+      box-sizing: border-box;
+    }
+
+    body.ui-hidden.show-np .now-playing-label {
+      display: flex;
+    }
+
+    .np-info {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .np-title {
+      font-weight: bold;
+      color: rgb(255, 252, 240);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 60vw;
+    }
+
+    .np-meta {
+      font-size: 0.8em;
+      color: rgb(160, 160, 160);
+    }
+
+    .np-close,
+    .np-close:hover,
+    .np-close:focus,
+    .np-close:active {
+      background: none;
+      border: none !important;
+      box-shadow: none !important;
+      color: rgb(150, 150, 150);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
     * {
       outline: none !important;
     }
@@ -519,7 +618,6 @@
 
 <body>
   <canvas id="bgVisualizer" class="bg-visualizer"></canvas>
-  <button id="hideUiBtn" class="hide-ui-btn" aria-label="Hide/show UI"></button>
   <!-- <div id="toast" class="toast"></div> -->
   <header>
     <h1>
@@ -692,18 +790,39 @@
           <option value="1.5">1.5x</option>
           <option value="2">2x</option>
         </select>
+        <div class="more-wrap" id="moreWrap">
+          <button class="ctrl-btn more-btn" id="moreBtn" aria-label="More controls" aria-expanded="false" aria-haspopup="true">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </button>
+          <div class="extra-popup" id="extraControls" role="menu">
+            <div class="extra-row">
+              <button class="ctrl-btn extra-btn" id="uiToggleBtn" aria-label="Toggle UI" role="menuitem">👁️</button>
+              <button class="ctrl-btn extra-btn" id="visualToggleBtn" aria-label="Toggle visualizer" role="menuitem">🎨</button>
+              <button class="ctrl-btn extra-btn palette-btn" id="paletteBtn" aria-label="Color palette" role="menuitem">1</button>
+              <button class="ctrl-btn extra-btn label-toggle-btn" id="labelToggleBtn" aria-label="Toggle now playing label" role="menuitem">🎵</button>
+              <!-- additional visual toggles can be added here -->
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <audio id="audioPlayer"></audio>
+  <div id="nowPlayingLabel" class="now-playing-label" aria-live="polite">
+    <div class="np-info">
+      <span class="np-title" id="npTitle"></span>
+      <span class="np-meta" id="npMeta"></span>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" playsinline preload="metadata"></audio>
 
   <script>
     const tracks = Array.from(document.querySelectorAll('.track'));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch = (navigator.maxTouchPoints || 0) > 0;
     let playbackOrder = tracks.slice();
     const player = document.getElementById('audioPlayer');
-    const hideUiBtn = document.getElementById('hideUiBtn');
     const toast = document.getElementById('toast');
     const bgVisualizer = document.getElementById('bgVisualizer');
     const waveform = bgVisualizer;
@@ -723,7 +842,12 @@
     let analyser = null;
     let gainNode = null;
     let sourceNode = null;
+    let lowAnalyser = null;
+    let midAnalyser = null;
+    let highAnalyser = null;
     let wafRaf = null;
+    let specCanvas = null;
+    let specBuffer = null;
     const GAIN_TARGET = 0.12; // target RMS (~-18 dBFS)
     const gainCache = {};
     let lastDraw = 0;
@@ -731,7 +855,44 @@
     let currentTrackIndex = -1;
 
     let waveformMode = localStorage.getItem('wfMode') || 'waveform';
-    let specImg = null;
+
+    const palettes = {
+      frequencies: ["#2d1b69","#6a1b9a","#b02a7a","#f07c2a","#ffe600"],
+      viridis: ["#440154","#3b528b","#21918c","#5ec962","#fde725"],
+      inferno: ["#000004","#57106e","#bc3754","#f98e09","#fcffa4"],
+      plasma: ["#0d0887","#7e03a8","#cc4778","#f89540","#f0f921"],
+      cividis: ["#002051","#3c4d6e","#7f7c75","#bbaf71","#fdea45"],
+      grayscale: ["#000000","#444444","#888888","#bbbbbb","#ffffff"]
+    };
+    const paletteOrder = ['grayscale','frequencies','viridis','inferno'];
+    let paletteIndex = 0;
+    try {
+      const saved = parseInt(localStorage.getItem('somespace_palette'), 10);
+      if (!isNaN(saved) && saved >= 0 && saved < paletteOrder.length) paletteIndex = saved;
+      // default to black and white (index 0)
+      if (localStorage.getItem('somespace_palette') === null) paletteIndex = 0;
+    } catch (e) {}
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#','');
+      const n = parseInt(h, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function samplePalette(colors, t) {
+      t = Math.max(0, Math.min(1, t));
+      const n = colors.length - 1;
+      const i = Math.min(n - 1, Math.floor(t * n));
+      const f = t * n - i;
+      const a = hexToRgb(colors[i]);
+      const b = hexToRgb(colors[i + 1]);
+      return {
+        r: Math.round(a.r + (b.r - a.r) * f),
+        g: Math.round(a.g + (b.g - a.g) * f),
+        b: Math.round(a.b + (b.b - a.b) * f)
+      };
+    }
+
     function setupAudio() {
       if (audioCtx) return;
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -739,11 +900,54 @@
       gainNode = audioCtx.createGain();
       gainNode.gain.value = 1;
       analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 8192;
-      analyser.smoothingTimeConstant = 0.85;
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.8;
       sourceNode.connect(gainNode);
       gainNode.connect(analyser);
       analyser.connect(audioCtx.destination);
+
+      // 3 Mel-scale bands
+      const lowFilter = audioCtx.createBiquadFilter();
+      lowFilter.type = 'lowpass';
+      lowFilter.frequency.value = 300;
+      const midFilter = audioCtx.createBiquadFilter();
+      midFilter.type = 'bandpass';
+      midFilter.frequency.value = 1000;
+      midFilter.Q.value = 0.7;
+      const highFilter = audioCtx.createBiquadFilter();
+      highFilter.type = 'highpass';
+      highFilter.frequency.value = 3000;
+
+      lowAnalyser = audioCtx.createAnalyser();
+      lowAnalyser.fftSize = 2048;
+      lowAnalyser.smoothingTimeConstant = 0.8;
+      midAnalyser = audioCtx.createAnalyser();
+      midAnalyser.fftSize = 2048;
+      midAnalyser.smoothingTimeConstant = 0.8;
+      highAnalyser = audioCtx.createAnalyser();
+      highAnalyser.fftSize = 2048;
+      highAnalyser.smoothingTimeConstant = 0.8;
+
+      gainNode.connect(lowFilter);
+      lowFilter.connect(lowAnalyser);
+      const lowMute = audioCtx.createGain();
+      lowMute.gain.value = 0;
+      lowAnalyser.connect(lowMute);
+      lowMute.connect(audioCtx.destination);
+
+      gainNode.connect(midFilter);
+      midFilter.connect(midAnalyser);
+      const midMute = audioCtx.createGain();
+      midMute.gain.value = 0;
+      midAnalyser.connect(midMute);
+      midMute.connect(audioCtx.destination);
+
+      gainNode.connect(highFilter);
+      highFilter.connect(highAnalyser);
+      const highMute = audioCtx.createGain();
+      highMute.gain.value = 0;
+      highAnalyser.connect(highMute);
+      highMute.connect(audioCtx.destination);
       // load cached gains
       try {
         for (let i = 0; i < localStorage.length; i++) {
@@ -760,6 +964,11 @@
       // cached?
       if (gainCache[src] != null && isFinite(gainCache[src])) {
         gainNode.gain.setTargetAtTime(gainCache[src], audioCtx.currentTime, 0.05);
+        return;
+      }
+      // skip heavy decode on touch devices
+      if ((navigator.maxTouchPoints || 0) > 0) {
+        gainNode.gain.setTargetAtTime(1, audioCtx.currentTime, 0.05);
         return;
       }
       try {
@@ -796,13 +1005,29 @@
       return m + ':' + (sec < 10 ? '0' : '') + sec;
     }
 
+    function getMaxDpr() {
+      return (navigator.maxTouchPoints || 0) > 0 ? 1.5 : 2;
+    }
+
+    function sizeCanvas(canvas) {
+      const dpr = Math.min(window.devicePixelRatio || 1, getMaxDpr());
+      const w = canvas.clientWidth || window.innerWidth || 300;
+      const h = canvas.clientHeight || window.innerHeight || 300;
+      const tw = Math.max(1, Math.round(w * dpr));
+      const th = Math.max(1, Math.round(h * dpr));
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
+      }
+      return { dpr, w, h, tw, th };
+    }
+
     function drawWaveform() {
       if (reducedMotion) {
-        // no animation for reduced-motion users
         const ctx = bgVisualizer.getContext('2d');
-        const dpr = window.devicePixelRatio || 1;
+        const { dpr, tw, th } = sizeCanvas(bgVisualizer);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, bgVisualizer.width, bgVisualizer.height);
+        ctx.clearRect(0, 0, tw, th);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
         return;
@@ -810,9 +1035,9 @@
       // off mode: clear and stop
       if (waveformMode === 'off') {
         const ctx = bgVisualizer.getContext('2d');
-        const dpr = window.devicePixelRatio || 1;
+        const { dpr, tw, th } = sizeCanvas(bgVisualizer);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, bgVisualizer.width, bgVisualizer.height);
+        ctx.clearRect(0, 0, tw, th);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
         return;
@@ -820,90 +1045,70 @@
       // 60fps
       if (!player.paused) wafRaf = requestAnimationFrame(drawWaveform);
       if (!analyser) return;
+      const { dpr, w, h, tw, th } = sizeCanvas(waveform);
       const ctx = waveform.getContext('2d');
-      const dpr = window.devicePixelRatio || 1;
-      const w = waveform.clientWidth;
-      const h = waveform.clientHeight;
-      if (waveform.width !== w * dpr || waveform.height !== h * dpr) {
-        waveform.width = w * dpr;
-        waveform.height = h * dpr;
-        ctx.scale(dpr, dpr);
-      }
 
-      if (waveformMode === 'off') {
-        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
-        return;
-      } else if (waveformMode === 'spectrum') {
-        const dw = waveform.width;
-        const dh = waveform.height;
-        if (dw <= 0 || dh <= 0) return;
+       if (waveformMode === 'spectrum') {
+        if (tw <= 0 || th <= 0) return;
         const data = new Uint8Array(analyser.frequencyBinCount);
         analyser.getByteFrequencyData(data);
         const binWidth = audioCtx.sampleRate / analyser.fftSize;
         const minFreq = 20;
         const maxFreq = Math.min(20000, audioCtx.sampleRate / 2);
-        const step = 1;
-        // persistent image buffer (rolls left each frame)
-        if (!specImg || specImg.width !== dw || specImg.height !== dh) {
-          specImg = ctx.createImageData(dw, dh);
-        }
-        const buf = specImg.data;
-        const rowBytes = dw * 4;
-        // shift left by step pixels (native copyWithin)
-        for (let y = 0; y < dh; y++) {
-          const base = y * rowBytes;
-          buf.copyWithin(base, base + step * 4, base + dw * 4);
-        }
-        // fill right strip with new column (high freq at top)
         const melMin = 2595 * Math.log10(1 + minFreq / 700);
         const melMax = 2595 * Math.log10(1 + maxFreq / 700);
-        for (let row = 0; row < dh; row++) {
-          const tt = 1 - row / (dh - 1 || 1);
-          const mel = melMin + tt * (melMax - melMin);
+        const BARS = Math.max(32, Math.min(128, Math.floor(w / 6)));
+        const edges = [];
+        for (let b = 0; b <= BARS; b++) {
+          const mel = melMin + (b / BARS) * (melMax - melMin);
           const freq = 700 * (Math.pow(10, mel / 2595) - 1);
-          const binF = freq / binWidth;
-          const b0 = Math.max(0, Math.min(data.length - 1, Math.floor(binF)));
-          const b1 = Math.min(data.length - 1, b0 + 1);
-          const frac = binF - b0;
-          const val = data[b0] * (1 - frac) + data[b1] * frac;
-          const norm = Math.sqrt(val / 255);
-          let r, g, b, a = 255;
-          if (norm < 0.08) { r = 0; g = 0; b = 0; a = 0; }
-          else if (norm < 0.5) { const t = (norm - 0.08) / 0.42; r = Math.floor(60 + t * 68); g = Math.floor(t * 20); b = Math.floor(100 + t * 28); }
-          else if (norm < 0.75) { const t = (norm - 0.5) / 0.25; r = Math.floor(128 + t * 100); g = Math.floor(20 + t * 60); b = Math.floor(128 - t * 100); }
-          else { const t = (norm - 0.75) / 0.25; r = Math.floor(228 + t * 27); g = Math.floor(80 + t * 175); b = Math.floor(28 - t * 28); }
-          for (let sx = dw - step; sx < dw; sx++) {
-            const idx = (row * dw + sx) * 4;
-            buf[idx] = r;
-            buf[idx + 1] = g;
-            buf[idx + 2] = b;
-            buf[idx + 3] = a;
-          }
+          edges.push(freq);
         }
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.putImageData(specImg, 0, 0);
-        ctx.restore();
+        const barW = w / BARS;
+        const palette = palettes[paletteOrder[paletteIndex]];
+        for (let b = 0; b < BARS; b++) {
+          const f0 = edges[b];
+          const f1 = edges[b + 1];
+          const b0 = Math.max(0, Math.floor(f0 / binWidth));
+          const b1 = Math.min(data.length, Math.ceil(f1 / binWidth));
+          let sum = 0, cnt = 0;
+          for (let k = b0; k < b1; k++) { sum += data[k]; cnt++; }
+          const val = cnt ? sum / cnt : 0;
+          const norm = Math.sqrt(val / 255);
+          const barH = norm * th;
+          const color = samplePalette(palette, (b + 0.5) / BARS);
+          ctx.fillStyle = 'rgb(' + color.r + ',' + color.g + ',' + color.b + ')';
+          ctx.fillRect(b * barW + 1, th - barH, barW - 2, barH);
+        }
       } else {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
         const bufferLength = analyser.fftSize;
-        const data = new Uint8Array(bufferLength);
-        analyser.getByteTimeDomainData(data);
-
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgb(255, 252, 240)';
-        ctx.beginPath();
-        const sliceWidth = w / (bufferLength - 1);
-        let x = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          const v = data[i] / 128.0;
-          const y = (v * h) / 2;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-          x += sliceWidth;
-        }
-        ctx.lineTo(w, h / 2);
-        ctx.stroke();
+        const wColors = palettes[paletteOrder[paletteIndex]];
+        const bands = [
+          { analyser: lowAnalyser || analyser, color: wColors[0], offset: 0 },
+          { analyser: midAnalyser || analyser, color: wColors[2], offset: 1 },
+          { analyser: highAnalyser || analyser, color: wColors[4], offset: 2 }
+        ];
+        const amp = h * 0.45;
+        const baseY = h / 2;
+        bands.forEach((band, bi) => {
+          const data = new Uint8Array(bufferLength);
+          if (band.analyser) band.analyser.getByteTimeDomainData(data);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = band.color;
+          ctx.beginPath();
+          const sliceWidth = w / (bufferLength - 1);
+          let x = 0;
+          for (let i = 0; i < bufferLength; i++) {
+            const v = data[i] / 128.0;
+            const y = baseY + (v - 1) * amp;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+            x += sliceWidth;
+          }
+          ctx.stroke();
+        });
       }
     }
 
@@ -918,6 +1123,36 @@
       volumeBar.value = player.muted ? 0 : player.volume;
     }
 
+    function visualizerEmoji() {
+      if (waveformMode === 'waveform') return '〰️';
+      if (waveformMode === 'spectrum') return '🎨';
+      return '⛔';
+    }
+
+    function updateVisualToggle() {
+      if (visualToggleBtn) visualToggleBtn.textContent = visualizerEmoji();
+    }
+
+    function cycleVisualizer() {
+      if (waveformMode === 'waveform') waveformMode = 'spectrum';
+      else if (waveformMode === 'spectrum') waveformMode = 'off';
+      else waveformMode = 'waveform';
+      localStorage.setItem('wfMode', waveformMode);
+      updateVisualToggle();
+      if (analyser) {
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+        drawWaveform();
+        if (!player.paused && waveformMode !== 'off' && !wafRaf) {
+          wafRaf = requestAnimationFrame(drawWaveform);
+        }
+      } else {
+        const ctx = bgVisualizer.getContext('2d');
+        const { tw, th } = sizeCanvas(bgVisualizer);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, tw, th);
+      }
+    }
+
     function selectTrack(track) {
       tracks.forEach(t => t.classList.remove('active'));
       track.classList.add('active');
@@ -925,88 +1160,20 @@
       currentTrackIndex = playbackOrder.indexOf(track);
       if (currentTrackIndex < 0) currentTrackIndex = 0;
       playerBar.classList.add('visible');
-      hideUiBtn.classList.add('visible');
 
       const title = track.dataset.title;
       const src = track.dataset.src;
       document.title = title + ' — somespace';
 
-      // reset visualizer buffer so old track's spectrum doesn't persist
-      specImg = null;
+      // reset visualizer
       const vctx = bgVisualizer.getContext('2d');
-      const vdpr = window.devicePixelRatio || 1;
+      const { tw, th } = sizeCanvas(bgVisualizer);
       vctx.setTransform(1, 0, 0, 1, 0, 0);
-      vctx.clearRect(0, 0, bgVisualizer.width, bgVisualizer.height);
-      vctx.setTransform(vdpr, 0, 0, vdpr, 0, 0);
+      vctx.clearRect(0, 0, tw, th);
 
       player.src = src;
       player.playbackRate = parseFloat(speedSelect.value);
 
-      function cycleVisualizer() {
-      if (waveformMode === 'waveform') waveformMode = 'spectrum';
-      else if (waveformMode === 'spectrum') waveformMode = 'off';
-      else waveformMode = 'waveform';
-      localStorage.setItem('wfMode', waveformMode);
-      // render one frame immediately so the change is visible even when paused
-      if (analyser) {
-        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
-        drawWaveform();
-        // keep animating if playing and mode is not off
-        if (!player.paused && waveformMode !== 'off' && !wafRaf) {
-          wafRaf = requestAnimationFrame(drawWaveform);
-        }
-      } else {
-        const ctx = bgVisualizer.getContext('2d');
-        const w = bgVisualizer.clientWidth;
-        const h = bgVisualizer.clientHeight;
-        const dpr = window.devicePixelRatio || 1;
-        if (bgVisualizer.width !== w * dpr || bgVisualizer.height !== h * dpr) {
-          bgVisualizer.width = w * dpr;
-          bgVisualizer.height = h * dpr;
-        }
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, bgVisualizer.width, bgVisualizer.height);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-    }
-
-    // click on empty (non-interactive) areas toggles the visualizer
-    document.addEventListener('click', (e) => {
-      if (e.target.closest('button, a, input, select, .track, .player-bar-inner, .hide-ui-btn')) return;
-      cycleVisualizer();
-      // showToast('visualizer: ' + waveformMode);
-    });
-
-    // keep canvas click working too
-    waveform.addEventListener('click', (e) => {
-      e.stopPropagation();
-      cycleVisualizer();
-      // showToast('visualizer: ' + waveformMode);
-    });
-
-    // hide/show all UI
-    function showToast(msg) {
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => toast.classList.remove('show'), 1200);
-    }
-
-    let uiHiddenState = false;
-    hideUiBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      uiHiddenState = !uiHiddenState;
-      const mw = document.querySelector('.music-wrapper');
-      const title = document.querySelector('h3');
-      if (mw) mw.style.display = uiHiddenState ? 'none' : '';
-      if (title) title.style.display = uiHiddenState ? 'none' : '';
-      document.body.classList.toggle('ui-hidden', uiHiddenState);
-      // showToast(uiHiddenState ? 'UI hidden' : 'UI shown');
-    });
-
-    // media session
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: title,
@@ -1016,9 +1183,13 @@
         });
       }
 
-      // clear waveform
-      const ctx = waveform.getContext('2d');
-      ctx.clearRect(0, 0, waveform.width, waveform.height);
+      const wctx = waveform.getContext('2d');
+      wctx.clearRect(0, 0, waveform.width, waveform.height);
+
+      const npTitle = document.getElementById('npTitle');
+      const npMeta = document.getElementById('npMeta');
+      if (npTitle) npTitle.textContent = title;
+      if (npMeta) npMeta.textContent = track.dataset.meta || '';
     }
 
     function playTrack(track) {
@@ -1139,6 +1310,200 @@
     });
     // default sort: date desc
     sortTracks();
+
+    // ui toggle + extra controls layer
+    const moreWrap = document.getElementById('moreWrap');
+    const moreBtn = document.getElementById('moreBtn');
+    const extraControls = document.getElementById('extraControls');
+    const uiToggleBtn = document.getElementById('uiToggleBtn');
+    const visualToggleBtn = document.getElementById('visualToggleBtn');
+    const paletteBtn = document.getElementById('paletteBtn');
+    const labelToggleBtn = document.getElementById('labelToggleBtn');
+    if (labelToggleBtn) labelToggleBtn.style.display = 'none';
+    const npLabel = document.getElementById('nowPlayingLabel');
+
+    // restore saved label position
+    try {
+      const pos = JSON.parse(localStorage.getItem('somespace_np_pos') || 'null');
+      if (pos && npLabel) {
+        npLabel.style.left = pos.left;
+        npLabel.style.top = pos.top;
+        npLabel.style.right = 'auto';
+        npLabel.style.bottom = 'auto';
+        npLabel.style.transform = 'none';
+      }
+    } catch (e) {}
+    let uiHiddenState = false;
+    let labelVisible = true;
+    function showLabel() { labelVisible = true; document.body.classList.add('show-np'); }
+    function hideLabel() { labelVisible = false; document.body.classList.remove('show-np'); }
+
+    function updatePaletteButton() {
+      if (!paletteBtn) return;
+      const colors = palettes[paletteOrder[paletteIndex]];
+      paletteBtn.textContent = '';
+      paletteBtn.style.background = 'radial-gradient(circle at 50% 50%, ' + colors[0] + ' 0%, ' + colors[2] + ' 55%, ' + colors[4] + ' 100%)';
+    }
+
+    function cyclePalette() {
+      paletteIndex = (paletteIndex + 1) % paletteOrder.length;
+      try { localStorage.setItem('somespace_palette', String(paletteIndex)); } catch (e) {}
+      updatePaletteButton();
+      // re-render current frame without starting a second raf loop
+      if (analyser && waveformMode !== 'off') {
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+        drawWaveform();
+      }
+    }
+    function toggleUI() {
+      uiHiddenState = !uiHiddenState;
+      const mw = document.querySelector('.music-wrapper');
+      const title = document.querySelector('h3');
+      if (mw) mw.style.display = uiHiddenState ? 'none' : '';
+      if (title) title.style.display = uiHiddenState ? 'none' : '';
+      document.body.classList.toggle('ui-hidden', uiHiddenState);
+      if (labelToggleBtn) labelToggleBtn.style.display = uiHiddenState ? '' : 'none';
+      if (uiHiddenState) {
+        if (labelVisible) showLabel(); else hideLabel();
+      } else {
+        hideLabel();
+      }
+      if (uiToggleBtn) uiToggleBtn.textContent = uiHiddenState ? '🙈' : '👁️';
+    }
+
+    function showToast(msg) {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), 1200);
+    }
+
+    if (moreBtn) {
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const open = !moreWrap.classList.contains('open');
+        moreWrap.classList.toggle('open', open);
+        moreBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
+
+    if (uiToggleBtn) {
+      uiToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        toggleUI();
+      });
+    }
+
+    if (visualToggleBtn) {
+      visualToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        cycleVisualizer();
+      });
+    }
+
+    if (paletteBtn) {
+      paletteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        cyclePalette();
+      });
+    }
+
+    if (labelToggleBtn) {
+      labelToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (labelVisible) hideLabel(); else showLabel();
+      });
+    }
+
+    updatePaletteButton();
+    updateVisualToggle();
+    // draggable now-playing label
+    if (npLabel) {
+      let dragging = false;
+      let moved = false;
+      let offsetX = 0;
+      let offsetY = 0;
+      npLabel.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.np-close')) return;
+        dragging = true;
+        moved = false;
+        const rect = npLabel.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        npLabel.setPointerCapture(e.pointerId);
+        npLabel.style.cursor = 'grabbing';
+      });
+      npLabel.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const nx = e.clientX - offsetX;
+        const ny = e.clientY - offsetY;
+        const maxX = Math.max(0, window.innerWidth - npLabel.offsetWidth);
+        const maxY = Math.max(0, window.innerHeight - npLabel.offsetHeight);
+        const cx = Math.max(0, Math.min(maxX, nx));
+        const cy = Math.max(0, Math.min(maxY, ny));
+        if (Math.abs(cx - (parseFloat(npLabel.style.left) || 0)) > 3 || Math.abs(cy - (parseFloat(npLabel.style.top) || 0)) > 3) moved = true;
+        npLabel.style.left = cx + 'px';
+        npLabel.style.top = cy + 'px';
+        npLabel.style.right = 'auto';
+        npLabel.style.bottom = 'auto';
+        npLabel.style.transform = 'none';
+      });
+      npLabel.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        npLabel.style.cursor = 'grab';
+        try {
+          localStorage.setItem('somespace_np_pos', JSON.stringify({ left: npLabel.style.left, top: npLabel.style.top }));
+        } catch (err) {}
+      });
+    }
+    // click on empty (non-interactive) areas toggles the visualizer
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, select, .track, .player-bar-inner, .more-wrap, .now-playing-label')) return;
+      // close extra popup when clicking outside
+      if (moreWrap) moreWrap.classList.remove('open');
+      if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+      cycleVisualizer();
+    });
+
+    // keep canvas click working too
+    waveform.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleVisualizer();
+    });
+
+    // close popup when clicking outside volume/more
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.volume-wrap')) {
+        document.querySelectorAll('.volume-wrap.open').forEach(w => w.classList.remove('open'));
+      }
+      if (!e.target.closest('.more-wrap')) {
+        if (moreWrap) moreWrap.classList.remove('open');
+        if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // resize handling for iOS orientation changes
+    window.addEventListener('resize', () => {
+      if (analyser && waveformMode !== 'off') {
+        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+        drawWaveform();
+      }
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        if (analyser && waveformMode !== 'off') {
+          if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
+          drawWaveform();
+        }
+      }, 250);
+    });
 
     // controls
     playPause.addEventListener('click', () => {
