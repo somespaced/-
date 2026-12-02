@@ -1377,19 +1377,16 @@
         drawWaveform();
       }
     }
-    let uiMode = 0; // 0 = full ui, 1 = title only, 2 = blank
+    let uiMode = 0; // 0 = full ui, 1 = title only
     function toggleUI() {
-      uiMode = (uiMode + 1) % 3;
+      uiMode = (uiMode + 1) % 2;
       const full = uiMode === 0;
       const titleOnly = uiMode === 1;
-      const blank = uiMode === 2;
       const mw = document.querySelector('.music-wrapper');
       const h3 = document.querySelector('h3');
-      const header = document.querySelector('header');
       const playerBar = document.getElementById('playerBar');
       if (mw) mw.style.display = full ? '' : 'none';
       if (h3) h3.style.display = full ? '' : 'none';
-      if (header) header.style.display = blank ? 'none' : '';
       if (playerBar) playerBar.style.display = ''; // bottom controls always visible
       document.body.classList.toggle('ui-hidden', !full);
       if (titleOnly) {
