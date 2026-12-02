@@ -822,7 +822,6 @@
 
   <script>
     const tracks = Array.from(document.querySelectorAll('.track'));
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isTouch = (navigator.maxTouchPoints || 0) > 0;
     let playbackOrder = tracks.slice();
     const player = document.getElementById('audioPlayer');
@@ -1027,15 +1026,6 @@
     }
 
     function drawWaveform() {
-      if (reducedMotion) {
-        const ctx = bgVisualizer.getContext('2d');
-        const { dpr, tw, th } = sizeCanvas(bgVisualizer);
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, tw, th);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
-        return;
-      }
       // off mode: clear and stop
       if (waveformMode === 'off') {
         const ctx = bgVisualizer.getContext('2d');
@@ -1220,12 +1210,8 @@
       selectTrack(track);
       normalizeTrack(track.dataset.src);
       player.play();
-      if (reducedMotion) {
-        if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
-      } else {
-        if (wafRaf) cancelAnimationFrame(wafRaf);
-        wafRaf = requestAnimationFrame(drawWaveform);
-      }
+      if (wafRaf) cancelAnimationFrame(wafRaf);
+      wafRaf = requestAnimationFrame(drawWaveform);
     }
 
     function playNext() {
@@ -1609,7 +1595,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
-      } else if (!reducedMotion && !player.paused && waveformMode !== 'off') {
+      } else if (!player.paused && waveformMode !== 'off') {
         if (!wafRaf) wafRaf = requestAnimationFrame(drawWaveform);
       }
     });

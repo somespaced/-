@@ -1,4 +1,4 @@
-const CACHE = 'somespace-v1';
+const CACHE = 'somespace-v2';
 const ASSETS = [
   '/',
   '/CSS/style.css',
@@ -24,12 +24,31 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+
+  // Network-first for page navigations so deployed HTML is never stale.
+  // Falls back to the cached page (or the home page) when offline.
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const clone = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match('/')))
+    );
+    return;
+  }
+
+  // Cache-first with background refresh for static assets.
   e.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req).then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, clone));
+          caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
         }
         return res;
       }).catch(() => cached);
