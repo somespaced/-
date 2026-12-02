@@ -1390,7 +1390,7 @@
       if (mw) mw.style.display = full ? '' : 'none';
       if (h3) h3.style.display = full ? '' : 'none';
       if (header) header.style.display = blank ? 'none' : '';
-      if (playerBar) playerBar.style.display = full ? '' : 'none';
+      if (playerBar) playerBar.style.display = ''; // bottom controls always visible
       document.body.classList.toggle('ui-hidden', !full);
       if (titleOnly) {
         if (!labelVisible) showLabel();
