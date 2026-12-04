@@ -3,10 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>📧</title>
-    <link rel="preconnect" href="https://assets.mlcdn.com" crossorigin>
-    <link rel="preconnect" href="https://groot.mailerlite.com" crossorigin>
+    <title>Email List — somespace</title>
     <link rel="stylesheet" href="CSS/style.css" type="text/css" />
+    <script src="JS/palette.js" defer></script>
     <link
       rel="icon"
       type="image/x-icon"
@@ -151,7 +150,6 @@ button:hover{
       }
 
     </style>
-    <style type="text/css">@import url("https://assets.mlcdn.com/fonts.css?version=1747992");</style>
     <style type="text/css">
     /* LOADER */
     .ml-form-embedSubmitLoad {
@@ -946,14 +944,15 @@ button:hover{
 
     </head>
 <body>
+  <!-- Tabler icon sprite (filled) -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="ti-mail" viewBox="0 0 24 24">
+      <path d="M22 7.535v9.465a3 3 0 0 1 -2.824 2.995l-.176 .005h-14a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-9.465l9.445 6.297l.116 .066a1 1 0 0 0 .878 0l.116 -.066l9.445 -6.297z"/>
+      <path d="M19 4c1.08 0 2.027 .57 2.555 1.427l-9.555 6.37l-9.555 -6.37a2.999 2.999 0 0 1 2.354 -1.42l.201 -.007h14z"/>
+    </symbol>
+  </svg>
 <header><h1><span id="span" style="color: rgb(255, 252, 240);">©
      <a href="./" id="left" style="color: rgb(255, 252, 240);cursor: grab;text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab;text-decoration: none;">space </a></span>
-      <script>
-        //by otto benson https://wnoadiarwb.us
-        function generateRandomColor() {
-          return "#" + Math.floor(Math.random() * 16777215).toString(16);}
-        right.style.color = generateRandomColor();
-      </script>
       <script>
         document
           .getElementById("span")
@@ -962,10 +961,12 @@ button:hover{
       </h1>
     </header>
 
-  <h3>📧 EMail List</h3>
+  <h3><svg class="icon heading-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-mail"></use></svg> Email List</h3>
 <p></p>
 <img src="Media/Images/cornersky.webp" alt="HTML5 Icon" loading="lazy" decoding="async">
 <p></p>
+<button type="button" id="loadMailerBtn" class="primary" style="margin: 12px auto; display: block;">Join the email list</button>
+<div id="mailerFormWrap" style="display: none;">
 <div id="mlb2-26374268" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-26374268">
       <div class="ml-form-align-center ">
         <div class="ml-form-embedWrapper embedForm">
@@ -1064,6 +1065,7 @@ button:hover{
         </div>
       </div>
     </div>
+</div>
 
 
 
@@ -1080,10 +1082,35 @@ button:hover{
 
 
 
-      <script src="https://groot.mailerlite.com/js/w/webforms.min.js?v176e10baa5e7ed80d35ae235be3d5024" type="text/javascript"></script>
-        <script>
-            fetch("https://assets.mailerlite.com/jsonp/1545998/forms/155283039154341704/takel")
-        </script>
+<script>
+  (function () {
+    var button = document.getElementById('loadMailerBtn');
+    var wrap = document.getElementById('mailerFormWrap');
+    if (!button || !wrap) return;
+    var loaded = false;
+
+    button.addEventListener('click', function () {
+      wrap.style.display = '';
+      button.style.display = 'none';
+      if (loaded) return;
+      loaded = true;
+
+      var fontStyle = document.createElement('link');
+      fontStyle.rel = 'stylesheet';
+      fontStyle.href = 'https://assets.mlcdn.com/fonts.css?version=1747992';
+      document.head.appendChild(fontStyle);
+
+      var script = document.createElement('script');
+      script.src = 'https://groot.mailerlite.com/js/w/webforms.min.js?v176e10baa5e7ed80d35ae235be3d5024';
+      script.onerror = function () {
+        wrap.style.display = 'none';
+        button.style.display = '';
+        button.textContent = 'Signup form could not load. Please try again.';
+      };
+      document.body.appendChild(script);
+    });
+  })();
+</script>
 
       <h2></h2>
 

@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>🛠️ Resources</title>
+    <title>Resources — somespace</title>
     <link rel="stylesheet" href="CSS/style.css" type="text/css" />
+    <script src="JS/palette.js" defer></script>
     <link
       rel="icon"
       type="image/x-icon"
@@ -95,17 +96,23 @@
     </style>
   </head>
   <body>
+  <!-- Tabler icon sprite (filled) -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="ti-tool" viewBox="0 0 24 24">
+      <path d="M7.414 9h1.586v-1.586l-3.207 -3.207a1 1 0 0 1 .276 -1.609a7 7 0 0 1 9.61 8.667l5.528 5.528a3.121 3.121 0 0 1 -4.414 4.414l-5.528 -5.528a6.998 6.998 0 0 1 -8.667 -9.61a1 1 0 0 1 1.609 -.276l3.207 3.207z"/>
+    </symbol>
+    <symbol id="ti-check" viewBox="0 0 24 24">
+      <path d="M20.707 6.293a1 1 0 0 1 0 1.414l-10 10a1 1 0 0 1 -1.414 0l-5 -5a1 1 0 0 1 1.414 -1.414l4.293 4.293l9.293 -9.293a1 1 0 0 1 1.414 0"/>
+    </symbol>
+    <symbol id="ti-lock" viewBox="0 0 24 24">
+      <path d="M12 2a5 5 0 0 1 5 5v3a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-6a3 3 0 0 1 3 -3v-3a5 5 0 0 1 5 -5m0 12a2 2 0 0 0 -1.995 1.85l-.005 .15a2 2 0 1 0 2 -2m0 -10a3 3 0 0 0 -3 3v3h6v-3a3 3 0 0 0 -3 -3"/>
+    </symbol>
+  </svg>
   <header>
     <h1>
       <span id="span" style="color: rgb(255, 252, 240);">©
         <a href="./" id="left" style="color: rgb(255, 252, 240); cursor: grab; text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab; text-decoration: none;">space </a>
       </span>
-      <script>
-        function generateRandomColor() {
-          return "#" + Math.floor(Math.random() * 16777215).toString(16);
-        }
-        right.style.color = generateRandomColor();
-      </script>
       <script>
         document.getElementById("span").appendChild(document.createTextNode(new Date().getFullYear()));
       </script>
@@ -113,7 +120,7 @@
     <br />
   </header>
 
-    <h3>🛠️ Resources</h3>
+    <h3><svg class="icon heading-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-tool"></use></svg> Resources</h3>
     <p>Tools and resources I use to make music, art, and this site. Mostly free/open source.</p>
 
     <div class="res-wrap">
@@ -128,41 +135,41 @@
         </thead>
         <tbody>
           <tr class="section"><td colspan="4">Audio Production</td></tr>
-          <tr><td><a href="https://www.audacityteam.org/" target="_blank" rel="noopener">Audacity</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Audio editor</td></tr>
-          <tr><td><a href="https://www.image-line.com/fl-studio/" target="_blank" rel="noopener">FL Studio</a></td><td class="chk">🔒</td><td class="chk">🔒</td><td>DAW (paid, trial available)</td></tr>
-          <tr><td><a href="https://github.com/mifi/lossless-cut" target="_blank" rel="noopener">LosslessCut</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Lossless audio/video trimming</td></tr>
-          <tr><td><a href="https://sw3.lumipakkanen.com/midi?version=3.3.1-rc1" target="_blank" rel="noopener">MIDI tool (sw3)</a></td><td class="chk">✅</td><td class="chk">✅</td><td>MIDI utility (Scale Workshop)</td></tr>
-          <tr><td><a href="https://github.com/paulnasca/paulstretch" target="_blank" rel="noopener">Paul's Extreme Sound Stretch</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Time stretching</td></tr>
-          <tr><td><a href="https://gitlab.com/then-try-this/samplebrain" target="_blank" rel="noopener">Samplebrain</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Sample mangler (GPL v2)</td></tr>
-          <tr><td><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noopener">Surge XT</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Open-source synthesizer</td></tr>
+          <tr><td><a href="https://www.audacityteam.org/" target="_blank" rel="noopener">Audacity</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Audio editor</td></tr>
+          <tr><td><a href="https://www.image-line.com/fl-studio/" target="_blank" rel="noopener">FL Studio</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>DAW (paid, trial available)</td></tr>
+          <tr><td><a href="https://github.com/mifi/lossless-cut" target="_blank" rel="noopener">LosslessCut</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Lossless audio/video trimming</td></tr>
+          <tr><td><a href="https://sw3.lumipakkanen.com/midi?version=3.3.1-rc1" target="_blank" rel="noopener">MIDI tool (sw3)</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>MIDI utility (Scale Workshop)</td></tr>
+          <tr><td><a href="https://github.com/paulnasca/paulstretch" target="_blank" rel="noopener">Paul's Extreme Sound Stretch</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Time stretching</td></tr>
+          <tr><td><a href="https://gitlab.com/then-try-this/samplebrain" target="_blank" rel="noopener">Samplebrain</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Sample mangler (GPL v2)</td></tr>
+          <tr><td><a href="https://surge-synthesizer.github.io/" target="_blank" rel="noopener">Surge XT</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Open-source synthesizer</td></tr>
 
           <tr class="section"><td colspan="4">Learning</td></tr>
-          <tr><td><a href="https://www.ifixit.com/" target="_blank" rel="noopener">iFixit</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Repair guides (free, proprietary platform)</td></tr>
-          <tr><td><a href="https://www.soundonsound.com/series/synth-secrets-sound-sound" target="_blank" rel="noopener">Sound on Sound — Synth Secrets</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Article series (free to read)</td></tr>
-          <tr><td><a href="https://www.xiph.org/" target="_blank" rel="noopener">Xiph</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Open audio/video standards</td></tr>
+          <tr><td><a href="https://www.ifixit.com/" target="_blank" rel="noopener">iFixit</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>Repair guides (free, proprietary platform)</td></tr>
+          <tr><td><a href="https://www.soundonsound.com/series/synth-secrets-sound-sound" target="_blank" rel="noopener">Sound on Sound — Synth Secrets</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>Article series (free to read)</td></tr>
+          <tr><td><a href="https://www.xiph.org/" target="_blank" rel="noopener">Xiph</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Open audio/video standards</td></tr>
 
           <tr class="section"><td colspan="4">Maker Tools</td></tr>
-          <tr><td><a href="https://www.blender.org/" target="_blank" rel="noopener">Blender</a></td><td class="chk">✅</td><td class="chk">✅</td><td>3D creation suite (GPL)</td></tr>
-          <tr><td><a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" rel="noopener">DaVinci Resolve</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Video editing (free version available)</td></tr>
-          <tr><td><a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Static site hosting (free tier)</td></tr>
-          <tr><td><a href="https://www.kicad.org/" target="_blank" rel="noopener">KiCad</a></td><td class="chk">✅</td><td class="chk">✅</td><td>PCB design (GPL)</td></tr>
-          <tr><td><a href="https://obsproject.com/" target="_blank" rel="noopener">OBS Studio</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Streaming/recording (GPL)</td></tr>
+          <tr><td><a href="https://www.blender.org/" target="_blank" rel="noopener">Blender</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>3D creation suite (GPL)</td></tr>
+          <tr><td><a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" rel="noopener">DaVinci Resolve</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>Video editing (free version available)</td></tr>
+          <tr><td><a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>Static site hosting (free tier)</td></tr>
+          <tr><td><a href="https://www.kicad.org/" target="_blank" rel="noopener">KiCad</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>PCB design (GPL)</td></tr>
+          <tr><td><a href="https://obsproject.com/" target="_blank" rel="noopener">OBS Studio</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Streaming/recording (GPL)</td></tr>
 
           <tr class="section"><td colspan="4">Synths &amp; Plugins</td></tr>
-          <tr><td><a href="https://www.airwindows.com/vsts/" target="_blank" rel="noopener">Airwindows</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Free VST plugins (MIT)</td></tr>
-          <tr><td><a href="https://daichilab.sakura.ne.jp/softsynth/index.html" target="_blank" rel="noopener">Daichi Lab</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Free synth plugins (freeware)</td></tr>
-          <tr><td><a href="https://www.fullbucket.de/music" target="_blank" rel="noopener">Full Bucket Music</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Free VST plugins (freeware)</td></tr>
+          <tr><td><a href="https://www.airwindows.com/vsts/" target="_blank" rel="noopener">Airwindows</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Free VST plugins (MIT)</td></tr>
+          <tr><td><a href="https://daichilab.sakura.ne.jp/softsynth/index.html" target="_blank" rel="noopener">Daichi Lab</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>Free synth plugins (freeware)</td></tr>
+          <tr><td><a href="https://www.fullbucket.de/music" target="_blank" rel="noopener">Full Bucket Music</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>Free VST plugins (freeware)</td></tr>
 
           <tr class="section"><td colspan="4">Web &amp; Distribution</td></tr>
-          <tr><td><a href="https://bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Music distribution (freemium)</td></tr>
-          <tr><td><a href="https://nicotine-plus.org/" target="_blank" rel="noopener">Nicotine+</a></td><td class="chk">✅</td><td class="chk">✅</td><td>Soulseek client (GPL)</td></tr>
-          <tr><td><a href="https://soundcloud.com" target="_blank" rel="noopener">SoundCloud</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>Audio hosting (freemium)</td></tr>
-          <tr><td><a href="https://www.slsknet.org/" target="_blank" rel="noopener">SoulSeek</a></td><td class="chk">✅</td><td class="chk">🔒</td><td>P2P file sharing (freeware client)</td></tr>
+          <tr><td><a href="https://bandcamp.com" target="_blank" rel="noopener">Bandcamp</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>Music distribution (freemium)</td></tr>
+          <tr><td><a href="https://nicotine-plus.org/" target="_blank" rel="noopener">Nicotine+</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td>Soulseek client (GPL)</td></tr>
+          <tr><td><a href="https://soundcloud.com" target="_blank" rel="noopener">SoundCloud</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>Audio hosting (freemium)</td></tr>
+          <tr><td><a href="https://www.slsknet.org/" target="_blank" rel="noopener">SoulSeek</a></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="Yes"><use href="#ti-check"></use></svg></td><td class="chk"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" role="img" aria-label="No"><use href="#ti-lock"></use></svg></td><td>P2P file sharing (freeware client)</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p class="legend">✅ = yes &nbsp; 🔒 = no (proprietary/closed). "Free" = free to use (may have paid tiers). "Open Source" = source code publicly available.</p>
+    <p class="legend"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-check"></use></svg> = yes &nbsp; <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-lock"></use></svg> = no (proprietary/closed). "Free" = free to use (may have paid tiers). "Open Source" = source code publicly available.</p>
 
     <br />
     <br />

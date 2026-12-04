@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>💿 Music — somespace</title>
+  <title>Music — somespace</title>
   <link rel="stylesheet" href="CSS/style.css" type="text/css" />
+    <script src="JS/palette.js" defer></script>
     <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#100f0f">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Music — somespace">
   <meta property="og:description" content="somespace music releases.">
-  <meta property="og:url" content="https://somespace.us/music">
+  <meta property="og:url" content="https://somespaced.github.io/-/music">
   <meta name="twitter:card" content="summary">
 
   <link
@@ -271,6 +272,10 @@
     .player-bar-inner {
       max-width: 420px;
       margin: 0 auto;
+      /* YouTube-style control sizing: 48px touch targets with 24px icons,
+         shrinking on narrow screens so the row still fits. */
+      --ctrl-size: clamp(36px, 11vw, 48px);
+      --ctrl-icon: clamp(20px, 6vw, 24px);
     }
 
     .resize-handle {
@@ -305,13 +310,15 @@
     }
 
     .time-display {
-      font-size: 0.8em;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
       color: rgb(160, 160, 160);
       white-space: nowrap;
       min-width: 0;
       margin: 0;
-      padding: 0;
-      height: 28px;
+      padding: 0 4px;
+      height: var(--ctrl-size);
       display: inline-flex;
       align-items: center;
       box-sizing: border-box;
@@ -355,10 +362,11 @@
       -webkit-appearance: none;
       appearance: none;
       color: rgb(255, 252, 240);
-      font-size: 20px;
+      font-size: var(--ctrl-icon);
+      margin: 0;
       padding: 0 4px;
-      height: 28px;
-      min-width: 28px;
+      height: var(--ctrl-size);
+      min-width: var(--ctrl-size);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -366,6 +374,7 @@
       cursor: pointer;
       font-family: Helvetica, sans-serif;
       font-variant-emoji: emoji;
+      transition: none;
       outline: none;
       box-sizing: border-box;
       vertical-align: middle;
@@ -374,6 +383,38 @@
     .ctrl-btn:hover {
       background-color: rgb(255, 252, 240);
       color: rgb(16, 15, 15);
+    }
+
+    .svg-sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .icon {
+      display: block;
+      width: 1em;
+      height: 1em;
+      flex: none;
+      pointer-events: none;
+    }
+
+    .ctrl-btn .icon {
+      width: var(--ctrl-icon);
+      height: var(--ctrl-icon);
+    }
+
+    .action-btn .icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .heading-icon {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      vertical-align: -4px;
     }
 
     .volume-wrap {
@@ -387,16 +428,19 @@
       bottom: 100%;
       left: 50%;
       transform: translateX(-50%);
-      padding: 8px 6px;
+      width: 34px;
+      padding: 10px 0;
+      box-sizing: border-box;
       background-color: rgb(0, 0, 0);
       border: 1px solid rgb(150, 150, 150);
-      border-radius: 6px;
-      margin-bottom: 4px;
+      border-radius: 8px;
+      margin-bottom: 6px;
       z-index: 5;
     }
 
     .volume-wrap.open .volume-popup {
-      display: block;
+      display: flex;
+      justify-content: center;
     }
 
     .volume-bar {
@@ -404,10 +448,12 @@
       direction: rtl;
       -webkit-appearance: none;
       appearance: none;
-      width: 4px;
-      height: 80px;
+      display: block;
+      margin: 0;
+      width: 6px;
+      height: 96px;
       background: rgb(60, 60, 60);
-      border-radius: 2px;
+      border-radius: 3px;
       outline: none;
       cursor: pointer;
     }
@@ -415,16 +461,16 @@
     .volume-bar::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 12px;
-      height: 12px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: rgb(255, 252, 240);
       cursor: pointer;
     }
 
     .volume-bar::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: rgb(255, 252, 240);
       border: none;
@@ -436,8 +482,8 @@
       color: rgb(255, 252, 240);
       border: 1px solid rgb(150, 150, 150);
       border-radius: 6px;
-      padding: 0 6px;
-      height: 28px;
+      padding: 0 8px;
+      height: calc(var(--ctrl-size) * 0.75);
       font-family: Helvetica, sans-serif;
       font-size: small;
       outline: none;
@@ -450,44 +496,41 @@
       display: inline-block;
     }
 
-    .more-btn {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 22px;
-      line-height: 1;
-    }
-
-    .more-btn .dot {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: rgb(255, 252, 240);
-      display: block;
-    }
-
-    .more-btn:hover .dot {
-      background: rgb(16, 15, 15);
-    }
-
     .palette-btn {
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
       padding: 0;
-      border-radius: 50%;
-      background-color: transparent;
-      background-size: 70%;
-      background-position: center;
-      background-repeat: no-repeat;
-      margin: 4px;
+      margin: 6px;
+      background: none;
     }
 
-    .palette-btn:hover {
-      background-color: transparent;
-      transform: scale(1.05);
+    .palette-swatch {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      width: 30px;
+      height: 26px;
+      padding: 3px;
+      border: 1px solid rgb(150, 150, 150);
+      border-radius: 5px;
+      background-color: rgb(16, 15, 15);
+      box-sizing: border-box;
+    }
+
+    .palette-swatch span {
+      flex: 1;
+      border-radius: 1px;
+      background-color: rgb(60, 60, 60);
+    }
+
+    .palette-btn:hover .palette-swatch {
+      border-color: rgb(255, 252, 240);
+    }
+
+    button.ctrl-btn.palette-btn:hover,
+    button.ctrl-btn.palette-btn:active {
+      background: none;
     }
 
     .label-toggle-btn {
@@ -497,7 +540,7 @@
 
     #visualToggleBtn {
       font-family: "Heavyass", Helvetica, sans-serif;
-      font-size: 20px;
+      font-size: var(--ctrl-icon);
     }
 
     .extra-popup {
@@ -527,7 +570,7 @@
     }
 
     .extra-btn {
-      font-size: 18px;
+      font-size: var(--ctrl-icon);
     }
 
     .now-playing-label {
@@ -594,12 +637,18 @@
     }
 
     button.ctrl-btn,
-    button.ctrl-btn:hover,
-    button.ctrl-btn:focus,
-    button.ctrl-btn:active {
+    button.ctrl-btn:focus {
       border: none !important;
       box-shadow: none !important;
       background: none;
+    }
+
+    button.ctrl-btn:hover,
+    button.ctrl-btn:active {
+      border: none !important;
+      box-shadow: none !important;
+      background-color: rgb(255, 252, 240);
+      color: rgb(16, 15, 15);
     }
 
     button.sort-btn,
@@ -620,6 +669,61 @@
 
 <body>
   <canvas id="bgVisualizer" class="bg-visualizer"></canvas>
+  <!-- Tabler icon sprite (filled, 48px/2 stroke equivalents) -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="ti-prev" viewBox="0 0 24 24">
+      <path d="M20.341 4.247l-8 7a1 1 0 0 0 0 1.506l8 7c.647 .565 1.659 .106 1.659 -.753v-14c0 -.86 -1.012 -1.318 -1.659 -.753z"/>
+      <path d="M9.341 4.247l-8 7a1 1 0 0 0 0 1.506l8 7c.647 .565 1.659 .106 1.659 -.753v-14c0 -.86 -1.012 -1.318 -1.659 -.753z"/>
+    </symbol>
+    <symbol id="ti-play" viewBox="0 0 24 24">
+      <path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/>
+    </symbol>
+    <symbol id="ti-pause" viewBox="0 0 24 24">
+      <path d="M9 4h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2z"/>
+      <path d="M17 4h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2z"/>
+    </symbol>
+    <symbol id="ti-next" viewBox="0 0 24 24">
+      <path d="M2 5v14c0 .86 1.012 1.318 1.659 .753l8 -7a1 1 0 0 0 0 -1.506l-8 -7c-.647 -.565 -1.659 -.106 -1.659 .753z"/>
+      <path d="M13 5v14c0 .86 1.012 1.318 1.659 .753l8 -7a1 1 0 0 0 0 -1.506l-8 -7c-.647 -.565 -1.659 -.106 -1.659 .753z"/>
+    </symbol>
+    <symbol id="ti-volume" viewBox="0 0 24 24">
+      <path d="M9.011 16h-1.511a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2h1.511l3.154 -4.055a1.799 1.799 0 0 1 3.335 1.123v13.864a1.799 1.799 0 0 1 -3.335 1.123l-3.154 -4.055z"/>
+    </symbol>
+    <symbol id="ti-mute" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464"/>
+        <path d="M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615"/>
+        <path d="M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664"/>
+        <path d="M3 3l18 18"/>
+      </g>
+    </symbol>
+    <symbol id="ti-more" viewBox="0 0 24 24">
+      <path d="M14 12a2 2 0 1 1 -4 0q 0 -.053 .005 -.102a1.996 1.996 0 0 1 1.995 -1.898a2 2 0 0 1 2 2"/>
+      <path d="M14 19a2 2 0 1 1 -4 0q 0 -.052 .005 -.102a1.996 1.996 0 0 1 1.995 -1.898a2 2 0 0 1 2 2"/>
+      <path d="M14 5a2 2 0 1 1 -4 0q 0 -.053 .005 -.102a1.996 1.996 0 0 1 1.995 -1.898a2 2 0 0 1 2 2"/>
+    </symbol>
+    <symbol id="ti-eye" viewBox="0 0 24 24">
+      <path d="M12 4c4.29 0 7.863 2.429 10.665 7.154l.22 .379l.045 .1l.03 .083l.014 .055l.014 .082l.011 .1v.11l-.014 .111a.992 .992 0 0 1 -.026 .11l-.039 .108l-.036 .075l-.016 .03c-2.764 4.836 -6.3 7.38 -10.555 7.499l-.313 .004c-4.396 0 -8.037 -2.549 -10.868 -7.504a1 1 0 0 1 0 -.992c2.831 -4.955 6.472 -7.504 10.868 -7.504zm0 5a3 3 0 1 0 0 6a3 3 0 0 0 0 -6"/>
+    </symbol>
+    <symbol id="ti-wave" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2"/>
+      </g>
+    </symbol>
+    <symbol id="ti-spectrum" viewBox="0 0 24 24">
+      <path d="M20 18a1 1 0 0 1 .117 1.993l-.117 .007h-16a1 1 0 0 1 -.117 -1.993l.117 -.007h16z"/>
+      <path d="M15.22 5.375a1 1 0 0 1 1.393 -.165l.094 .083l4 4a1 1 0 0 1 .284 .576l.009 .131v5a1 1 0 0 1 -.883 .993l-.117 .007h-16.022l-.11 -.009l-.11 -.02l-.107 -.034l-.105 -.046l-.1 -.059l-.094 -.07l-.06 -.055l-.072 -.082l-.064 -.089l-.054 -.096l-.016 -.035l-.04 -.103l-.027 -.106l-.015 -.108l-.004 -.11l.009 -.11l.019 -.105c.01 -.04 .022 -.077 .035 -.112l.046 -.105l.059 -.1l4 -6a1 1 0 0 1 1.165 -.39l.114 .05l3.277 1.638l3.495 -4.369z"/>
+    </symbol>
+    <symbol id="ti-off" viewBox="0 0 24 24">
+      <path d="M12 22a10 10 0 0 1 -10 -10a9.992 9.992 0 0 1 2.257 -6.329l14.072 14.072a9.992 9.992 0 0 1 -6.329 2.257zm10 -10a9.992 9.992 0 0 1 -2.257 6.329l-14.072 -14.072a9.992 9.992 0 0 1 6.329 -2.257a10 10 0 0 1 10 10z"/>
+    </symbol>
+    <symbol id="ti-download" viewBox="0 0 24 24">
+      <path d="M20 16a1 1 0 0 1 1 1v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2a1 1 0 0 1 2 0v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-2a1 1 0 0 1 1 -1m-8 -13a1 1 0 0 1 1 1v9.585l3.293 -3.292a1 1 0 0 1 1.414 1.414l-5 5a1 1 0 0 1 -.09 .08l.09 -.08a1 1 0 0 1 -.674 .292l-.033 .001h-.032l-.054 -.004l.086 .004a1 1 0 0 1 -.617 -.213a1 1 0 0 1 -.09 -.08l-5 -5a1 1 0 0 1 1.414 -1.414l3.293 3.292v-9.585a1 1 0 0 1 1 -1"/>
+    </symbol>
+    <symbol id="ti-disc" viewBox="0 0 24 24">
+      <path d="M17 3.34a10 10 0 1 1 -15 8.66l.005 -.324a10 10 0 0 1 14.995 -8.336m0 7.66a1 1 0 0 0 -1 1a4 4 0 0 1 -4 4a1 1 0 0 0 0 2a6 6 0 0 0 6 -6a1 1 0 0 0 -1 -1m-5 -1a2 2 0 0 0 -1.995 1.85l-.005 .15a2 2 0 1 0 2 -2m0 -4a6 6 0 0 0 -6 6a1 1 0 0 0 2 0a4 4 0 0 1 4 -4a1 1 0 0 0 0 -2"/>
+    </symbol>
+  </svg>
   <!-- <div id="toast" class="toast"></div> -->
   <header>
     <h1>
@@ -627,18 +731,12 @@
         <a href="./" id="left" style="color: rgb(255, 252, 240); cursor: grab; text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab; text-decoration: none;">space </a>
       </span>
       <script>
-        function generateRandomColor() {
-          return "#" + Math.floor(Math.random() * 16777215).toString(16);
-        }
-        right.style.color = generateRandomColor();
-      </script>
-      <script>
         document.getElementById("span").appendChild(document.createTextNode(new Date().getFullYear()));
       </script>
     </h1>
   </header>
 
-  <h3>💿 Music</h3>
+  <h3><svg class="icon heading-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-disc"></use></svg> Music</h3>
   <div class="music-wrapper">
     <div class="search-bar">
       <input type="text" id="searchInput" placeholder="search tracks..." aria-label="Search tracks">
@@ -660,8 +758,8 @@
           <span class="track-meta">YYYYMMDD</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play TITLE">▶️</a>
-          <a class="action-btn" href="Media/Audio/FILENAME.mp3" download aria-label="Download TITLE">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play TITLE"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/FILENAME.mp3" download aria-label="Download TITLE"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
       -->
@@ -676,8 +774,8 @@
           <span class="track-meta">20261119</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play juno">▶️</a>
-          <a class="action-btn" href="Media/Audio/juno.mp3" download aria-label="Download juno">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play juno"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/juno.mp3" download aria-label="Download juno"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
 
@@ -688,8 +786,8 @@
           <span class="track-meta">20260908</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play">▶️</a>
-          <a class="action-btn" href="Media/Audio/glide_gleam.mp3" download aria-label="Download glide_gleam">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/glide_gleam.mp3" download aria-label="Download glide_gleam"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
 
@@ -700,8 +798,8 @@
           <span class="track-meta">20260907</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play">▶️</a>
-          <a class="action-btn" href="Media/Audio/$o_mifx.mp3" download aria-label="Download $o_mifx">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/$o_mifx.mp3" download aria-label="Download $o_mifx"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
 
@@ -712,8 +810,8 @@
           <span class="track-meta">20260907</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play">▶️</a>
-          <a class="action-btn" href="Media/Audio/lysolen.mp3" download aria-label="Download lysolen">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/lysolen.mp3" download aria-label="Download lysolen"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
 
@@ -724,8 +822,8 @@
           <span class="track-meta">20260726</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play">▶️</a>
-          <a class="action-btn" href="Media/Audio/cavede.mp3" download aria-label="Download cavede">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/cavede.mp3" download aria-label="Download cavede"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
 
@@ -736,8 +834,8 @@
           <span class="track-meta">20260327</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play">▶️</a>
-          <a class="action-btn" href="Media/Audio/roam.mp3" download aria-label="Download roam">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/roam.mp3" download aria-label="Download roam"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
 
@@ -748,8 +846,8 @@
           <span class="track-meta">20260220</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play">▶️</a>
-          <a class="action-btn" href="Media/Audio/smiled_at_coefficients.mp3" download aria-label="Download smiled_at_coefficients">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/smiled_at_coefficients.mp3" download aria-label="Download smiled_at_coefficients"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
 
@@ -760,8 +858,8 @@
           <span class="track-meta">20250605</span>
         </div>
         <div class="track-actions">
-          <a href="#" class="action-btn play-trigger" aria-label="Play">▶️</a>
-          <a class="action-btn" href="Media/Audio/misaligned.mp3" download aria-label="Download misaligned">⬇️</a>
+          <a href="#" class="action-btn play-trigger" aria-label="Play"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg></a>
+          <a class="action-btn" href="Media/Audio/misaligned.mp3" download aria-label="Download misaligned"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-download"></use></svg></a>
         </div>
       </div>
     </div>
@@ -771,15 +869,23 @@
     <div class="player-bar-inner">
       <div class="player-row">
         <div class="transport">
-          <button class="ctrl-btn" id="prevBtn" aria-label="Previous">⏮️</button>
-          <button class="ctrl-btn play-pause" id="playPause" aria-label="Play/Pause">▶️</button>
-          <button class="ctrl-btn" id="nextBtn" aria-label="Next">⏭️</button>
+          <button class="ctrl-btn" id="prevBtn" aria-label="Previous">
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-prev"></use></svg>
+          </button>
+          <button class="ctrl-btn play-pause" id="playPause" aria-label="Play/Pause">
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-play"></use></svg>
+          </button>
+          <button class="ctrl-btn" id="nextBtn" aria-label="Next">
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-next"></use></svg>
+          </button>
         </div>
         <span class="time-display" id="timeCurrent">0:00</span>
         <input type="range" class="seek-bar" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
         <span class="time-display" id="timeTotal">0:00</span>
         <div class="volume-wrap" id="volumeWrap">
-          <button class="ctrl-btn mute-btn" id="muteBtn" aria-label="Mute/Unmute">🔊</button>
+          <button class="ctrl-btn mute-btn" id="muteBtn" aria-label="Mute/Unmute">
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-volume"></use></svg>
+          </button>
           <div class="volume-popup">
             <input type="range" class="volume-bar" id="volumeBar" min="0" max="1" step="0.01" value="1" aria-label="Volume">
           </div>
@@ -787,13 +893,21 @@
 
         <div class="more-wrap" id="moreWrap">
           <button class="ctrl-btn more-btn" id="moreBtn" aria-label="More controls" aria-expanded="false" aria-haspopup="true">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-more"></use></svg>
           </button>
           <div class="extra-popup" id="extraControls" role="menu">
             <div class="extra-row">
-              <button class="ctrl-btn extra-btn" id="uiToggleBtn" aria-label="Toggle UI" role="menuitem">👁️</button>
-              <button class="ctrl-btn extra-btn" id="visualToggleBtn" aria-label="Toggle visualizer" role="menuitem">➿</button>
-              <button class="ctrl-btn extra-btn palette-btn" id="paletteBtn" aria-label="Color palette" role="menuitem">1</button>
+              <button class="ctrl-btn extra-btn" id="uiToggleBtn" aria-label="Toggle UI" role="menuitem">
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-eye"></use></svg>
+              </button>
+              <button class="ctrl-btn extra-btn" id="visualToggleBtn" aria-label="Toggle visualizer" role="menuitem">
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-spectrum"></use></svg>
+              </button>
+              <button class="ctrl-btn extra-btn palette-btn" id="paletteBtn" aria-label="Color palette" role="menuitem">
+                <span class="palette-swatch" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </span>
+              </button>
             <select class="speed-select" id="speedSelect" aria-label="Playback speed">
               <option value="0.5">0.5x</option>
               <option value="0.75">0.75x</option>
@@ -1121,25 +1235,31 @@
       }
     }
 
+    function setIcon(el, iconId) {
+      if (!el) return;
+      const use = el.querySelector('use');
+      if (use) use.setAttribute('href', '#' + iconId);
+    }
+
     function updateUI() {
       const cur = player.currentTime;
       const dur = player.duration;
       timeCurrent.textContent = fmtTime(cur);
       timeTotal.textContent = fmtTime(dur);
       if (dur > 0) seekBar.value = (cur / dur) * 100;
-      playPause.textContent = player.paused ? '▶️' : '⏸️';
-      muteBtn.textContent = player.muted || player.volume === 0 ? '🔇' : '🔊';
+      setIcon(playPause, player.paused ? 'ti-play' : 'ti-pause');
+      setIcon(muteBtn, player.muted || player.volume === 0 ? 'ti-mute' : 'ti-volume');
       volumeBar.value = player.muted ? 0 : player.volume;
     }
 
-    function visualizerEmoji() {
-      if (waveformMode === 'waveform') return '〰️';
-      if (waveformMode === 'spectrum') return '➿';
-      return '⛔';
+    function visualizerIcon() {
+      if (waveformMode === 'waveform') return 'ti-wave';
+      if (waveformMode === 'spectrum') return 'ti-spectrum';
+      return 'ti-off';
     }
 
     function updateVisualToggle() {
-      if (visualToggleBtn) visualToggleBtn.textContent = visualizerEmoji();
+      setIcon(visualToggleBtn, visualizerIcon());
     }
 
     function cycleVisualizer() {
@@ -1348,15 +1468,20 @@
 
     function updatePaletteButton() {
       if (!paletteBtn) return;
-      const colors = palettes[paletteOrder[paletteIndex]];
-      paletteBtn.textContent = '';
-      paletteBtn.style.background = 'radial-gradient(circle at 50% 50%, ' + colors[0] + ' 0%, ' + colors[2] + ' 55%, ' + colors[4] + ' 100%)';
+      const name = paletteOrder[paletteIndex];
+      const colors = palettes[name];
+      paletteBtn.querySelectorAll('.palette-swatch span').forEach((bar, i) => {
+        bar.style.backgroundColor = colors[i] || colors[colors.length - 1];
+      });
+      paletteBtn.title = 'Color palette: ' + name;
+      paletteBtn.setAttribute('aria-label', 'Color palette: ' + name);
     }
 
     function cyclePalette() {
       paletteIndex = (paletteIndex + 1) % paletteOrder.length;
       try { localStorage.setItem('somespace_palette', String(paletteIndex)); } catch (e) {}
       updatePaletteButton();
+      if (window.somespacePalette) window.somespacePalette.colorSpace();
       // re-render current frame without starting a second raf loop
       if (analyser && waveformMode !== 'off') {
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
@@ -1575,12 +1700,12 @@
     player.addEventListener('timeupdate', () => updateUI());
     player.addEventListener('loadedmetadata', () => updateUI());
     player.addEventListener('play', () => {
-      playPause.textContent = '⏸️';
+      setIcon(playPause, 'ti-pause');
       updateUI();
       if (!wafRaf) wafRaf = requestAnimationFrame(drawWaveform);
     });
     player.addEventListener('pause', () => {
-      playPause.textContent = '▶️';
+      setIcon(playPause, 'ti-play');
       updateUI();
       if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
     });

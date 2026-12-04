@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://somespace.us/sitemap.xml
+Sitemap: https://somespaced.github.io/-/sitemap.xml

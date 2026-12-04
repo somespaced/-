@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://somespace.us/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://somespace.us/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://somespace.us/music</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://somespace.us/resources</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://somespace.us/faq</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://somespace.us/email</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://somespace.us/subscribe</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://somespace.us/rules</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://somespace.us/20260221</loc><changefreq>never</changefreq><priority>0.4</priority></url>
-  <url><loc>https://somespace.us/20250524</loc><changefreq>never</changefreq><priority>0.4</priority></url>
+  <url><loc>https://somespaced.github.io/-/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://somespaced.github.io/-/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://somespaced.github.io/-/music</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://somespaced.github.io/-/resources</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://somespaced.github.io/-/faq</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://somespaced.github.io/-/email</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://somespaced.github.io/-/subscribe</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://somespaced.github.io/-/rules</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://somespaced.github.io/-/20260221</loc><changefreq>never</changefreq><priority>0.4</priority></url>
+  <url><loc>https://somespaced.github.io/-/20250524</loc><changefreq>never</changefreq><priority>0.4</priority></url>
 </urlset>
