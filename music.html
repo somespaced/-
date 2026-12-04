@@ -425,7 +425,7 @@
     .volume-popup {
       display: none;
       position: absolute;
-      bottom: 100%;
+      bottom: calc(100% + var(--popup-offset, 6px));
       left: 50%;
       transform: translateX(-50%);
       width: 34px;
@@ -434,7 +434,6 @@
       background-color: rgb(0, 0, 0);
       border: 1px solid rgb(150, 150, 150);
       border-radius: 8px;
-      margin-bottom: 6px;
       z-index: 5;
     }
 
@@ -477,23 +476,10 @@
       cursor: pointer;
     }
 
-    .speed-select {
-      background-color: rgb(16, 15, 15);
-      color: rgb(255, 252, 240);
-      border: 1px solid rgb(150, 150, 150);
-      border-radius: 6px;
-      padding: 0 8px;
-      height: calc(var(--ctrl-size) * 0.75);
-      font-family: Helvetica, sans-serif;
-      font-size: small;
-      outline: none;
-      box-sizing: border-box;
-      vertical-align: middle;
-    }
-
     .more-wrap {
       position: relative;
       display: inline-block;
+      margin-left: auto;
     }
 
     .palette-btn {
@@ -512,9 +498,9 @@
       width: 30px;
       height: 26px;
       padding: 3px;
-      border: 1px solid rgb(150, 150, 150);
+      border: none;
       border-radius: 5px;
-      background-color: rgb(16, 15, 15);
+      background-color: transparent;
       box-sizing: border-box;
     }
 
@@ -522,15 +508,6 @@
       flex: 1;
       border-radius: 1px;
       background-color: rgb(60, 60, 60);
-    }
-
-    .palette-btn:hover .palette-swatch {
-      border-color: rgb(255, 252, 240);
-    }
-
-    button.ctrl-btn.palette-btn:hover,
-    button.ctrl-btn.palette-btn:active {
-      background: none;
     }
 
     .label-toggle-btn {
@@ -546,15 +523,15 @@
     .extra-popup {
       display: none;
       position: absolute;
-      bottom: 100%;
+      bottom: calc(100% + var(--popup-offset, 6px));
       right: 0;
-      padding: 8px 6px;
+      width: 64px;
+      padding: 6px;
+      box-sizing: border-box;
       background-color: rgb(0, 0, 0);
       border: 1px solid rgb(150, 150, 150);
-      border-radius: 6px;
-      margin-bottom: 4px;
-      z-index: 5;
-      min-width: 120px;
+      border-radius: 8px;
+      z-index: 6;
     }
 
     .more-wrap.open .extra-popup {
@@ -563,14 +540,120 @@
 
     .extra-row {
       display: flex;
-      gap: 6px;
-      flex-wrap: nowrap;
-      justify-content: center;
-      align-items: center;
+      flex-direction: column;
+      gap: 4px;
+      align-items: stretch;
     }
 
     .extra-btn {
+      width: 100%;
+      min-width: 0;
       font-size: var(--ctrl-icon);
+    }
+
+    .extra-popup .palette-btn {
+      width: 100%;
+      min-width: 0;
+      height: var(--ctrl-size);
+      margin: 0;
+      padding: 0;
+    }
+
+    .speed-control {
+      position: relative;
+      width: 100%;
+    }
+
+    .speed-btn {
+      width: 100%;
+      min-width: 0;
+      height: var(--ctrl-size);
+      padding: 0;
+      gap: 4px;
+      font-family: Helvetica, sans-serif;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speed-btn::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 3px solid transparent;
+      border-right: 3px solid transparent;
+      border-top: 4px solid currentColor;
+    }
+
+    .speed-control.open .speed-btn {
+      background-color: rgb(255, 252, 240);
+      color: rgb(16, 15, 15);
+    }
+
+    .speed-popup {
+      display: none;
+      position: absolute;
+      right: calc(100% + 12px);
+      bottom: 0;
+      min-width: 64px;
+      padding: 4px;
+      box-sizing: border-box;
+      background-color: rgb(0, 0, 0);
+      border: 1px solid rgb(150, 150, 150);
+      border-radius: 8px;
+      z-index: 7;
+    }
+
+    .speed-control.open .speed-popup {
+      display: block;
+    }
+
+    .speed-option {
+      position: relative;
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 6px 8px 6px 20px;
+      border: none;
+      border-radius: 4px;
+      background: none;
+      color: rgb(255, 252, 240);
+      font-family: Helvetica, sans-serif;
+      font-size: 12px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+      box-sizing: border-box;
+      transition: none;
+    }
+
+    .speed-option::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      margin-top: -2px;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .speed-option[aria-checked="true"]::before {
+      background: rgb(255, 252, 240);
+    }
+
+    .speed-option:hover,
+    .speed-option:focus-visible {
+      border: none;
+      background-color: rgb(255, 252, 240);
+      color: rgb(16, 15, 15);
+    }
+
+    .speed-option[aria-checked="true"]:hover::before,
+    .speed-option[aria-checked="true"]:focus-visible::before {
+      background: rgb(16, 15, 15);
     }
 
     .now-playing-label {
@@ -739,7 +822,7 @@
   <h3><svg class="icon heading-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-disc"></use></svg> Music</h3>
   <div class="music-wrapper">
     <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="search tracks..." aria-label="Search tracks">
+      <input type="text" id="searchInput" placeholder="search tracks or dates..." aria-label="Search tracks or dates">
       <div class="sort-buttons">
         <button class="sort-btn" data-sort="date" id="sortDate">date ↓</button>
         <button class="sort-btn" data-sort="name" id="sortName">name ↓</button>
@@ -908,14 +991,19 @@
                   <span></span><span></span><span></span><span></span><span></span>
                 </span>
               </button>
-            <select class="speed-select" id="speedSelect" aria-label="Playback speed">
-              <option value="0.5">0.5x</option>
-              <option value="0.75">0.75x</option>
-              <option value="1" selected>1x</option>
-              <option value="1.25">1.25x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-            </select>
+              <div class="speed-control" id="speedControl">
+                <button class="ctrl-btn speed-btn" id="speedBtn" aria-label="Playback speed: 1×" aria-haspopup="menu" aria-controls="speedPopup" aria-expanded="false" role="menuitem">
+                  <span id="speedLabel">1×</span>
+                </button>
+                <div class="speed-popup" id="speedPopup" role="menu" aria-label="Playback speed">
+                  <button class="speed-option" data-speed="0.5" role="menuitemradio" aria-checked="false">0.5×</button>
+                  <button class="speed-option" data-speed="0.75" role="menuitemradio" aria-checked="false">0.75×</button>
+                  <button class="speed-option" data-speed="1" role="menuitemradio" aria-checked="true">1×</button>
+                  <button class="speed-option" data-speed="1.25" role="menuitemradio" aria-checked="false">1.25×</button>
+                  <button class="speed-option" data-speed="1.5" role="menuitemradio" aria-checked="false">1.5×</button>
+                  <button class="speed-option" data-speed="2" role="menuitemradio" aria-checked="false">2×</button>
+                </div>
+              </div>
 
               <!-- additional visual toggles can be added here -->
             </div>
@@ -950,9 +1038,13 @@
     const nextBtn = document.getElementById('nextBtn');
     const timeCurrent = document.getElementById('timeCurrent');
     const timeTotal = document.getElementById('timeTotal');
-    const speedSelect = document.getElementById('speedSelect');
+    const speedControl = document.getElementById('speedControl');
+    const speedBtn = document.getElementById('speedBtn');
+    const speedLabel = document.getElementById('speedLabel');
+    const speedOptions = Array.from(document.querySelectorAll('.speed-option'));
     const playerBar = document.getElementById('playerBar');
     const volumeWrap = document.getElementById('volumeWrap');
+    const volumePopup = document.querySelector('.volume-popup');
 
     let audioCtx = null;
     let analyser = null;
@@ -969,6 +1061,7 @@
     let lastDraw = 0;
     let currentTrack = null;
     let currentTrackIndex = -1;
+    let playbackSpeed = 1;
 
     let waveformMode = localStorage.getItem('wfMode') || 'spectrum';
     let specImg = null;
@@ -1304,7 +1397,7 @@
       player.setAttribute('playsinline', '');
       player.setAttribute('webkit-playsinline', '');
       try { player.load(); } catch (e) {}
-      player.playbackRate = parseFloat(speedSelect.value);
+      player.playbackRate = playbackSpeed;
 
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
@@ -1396,7 +1489,8 @@
       const q = (searchInput.value || '').toLowerCase().trim();
       tracks.forEach(t => {
         const title = (t.dataset.title || '').toLowerCase();
-        t.style.display = (!q || title.includes(q)) ? '' : 'none';
+        const date = (t.dataset.meta || '').toLowerCase();
+        t.style.display = (!q || title.includes(q) || date.includes(q)) ? '' : 'none';
       });
       rebuildPlaybackOrder();
     }
@@ -1515,21 +1609,46 @@
       toast._t = setTimeout(() => toast.classList.remove('show'), 1200);
     }
 
+    function positionPopup(popup, wrap) {
+      if (!popup || !wrap) return;
+      const wrapRect = wrap.getBoundingClientRect();
+      const barRect = playerBar.getBoundingClientRect();
+      const offset = Math.max(6, Math.round(wrapRect.top - barRect.top + 6));
+      popup.style.setProperty('--popup-offset', offset + 'px');
+    }
+
+    function positionMorePopup() {
+      positionPopup(extraControls, moreWrap);
+    }
+
+    function positionVolumePopup() {
+      positionPopup(volumePopup, volumeWrap);
+    }
+
     if (moreBtn) {
       moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         e.preventDefault();
         const open = !moreWrap.classList.contains('open');
+        if (open) positionMorePopup();
         moreWrap.classList.toggle('open', open);
         moreBtn.setAttribute('aria-expanded', String(open));
+        if (open) volumeWrap.classList.remove('open');
+        else closeSpeedPopup();
       });
     }
+
+    window.addEventListener('resize', () => {
+      if (moreWrap.classList.contains('open')) positionMorePopup();
+      if (volumeWrap.classList.contains('open')) positionVolumePopup();
+    });
 
     if (uiToggleBtn) {
       uiToggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         e.preventDefault();
         toggleUI();
+        closeSpeedPopup();
       });
     }
 
@@ -1538,6 +1657,7 @@
         e.stopPropagation();
         e.preventDefault();
         cycleVisualizer();
+        closeSpeedPopup();
       });
     }
 
@@ -1546,6 +1666,7 @@
         e.stopPropagation();
         e.preventDefault();
         cyclePalette();
+        closeSpeedPopup();
       });
     }
 
@@ -1623,6 +1744,7 @@
         if (moreWrap) moreWrap.classList.remove('open');
         if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
       }
+      if (!e.target.closest('.speed-control')) closeSpeedPopup();
     });
 
     // resize handling for iOS orientation changes
@@ -1672,7 +1794,14 @@
 
     muteBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      volumeWrap.classList.toggle('open');
+      const open = !volumeWrap.classList.contains('open');
+      if (open) positionVolumePopup();
+      volumeWrap.classList.toggle('open', open);
+      if (open) {
+        moreWrap.classList.remove('open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+        closeSpeedPopup();
+      }
     });
 
     document.addEventListener('click', (e) => {
@@ -1681,9 +1810,45 @@
       }
     });
 
-    speedSelect.addEventListener('change', () => {
-      player.playbackRate = parseFloat(speedSelect.value);
+    function formatSpeed(speed) {
+      return speed + '×';
+    }
+
+    function closeSpeedPopup() {
+      if (!speedControl) return;
+      speedControl.classList.remove('open');
+      if (speedBtn) speedBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function setPlaybackSpeed(speed) {
+      playbackSpeed = speed;
+      player.playbackRate = speed;
+      if (speedLabel) speedLabel.textContent = formatSpeed(speed);
+      if (speedBtn) speedBtn.setAttribute('aria-label', 'Playback speed: ' + formatSpeed(speed));
+      speedOptions.forEach((opt) => {
+        opt.setAttribute('aria-checked', String(parseFloat(opt.dataset.speed) === speed));
+      });
+    }
+
+    if (speedBtn) {
+      speedBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const open = !speedControl.classList.contains('open');
+        speedControl.classList.toggle('open', open);
+        speedBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
+
+    speedOptions.forEach((opt) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPlaybackSpeed(parseFloat(opt.dataset.speed));
+        closeSpeedPopup();
+      });
     });
+
+    setPlaybackSpeed(1);
 
     // media session
     if ('mediaSession' in navigator) {
