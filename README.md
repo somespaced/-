@@ -37,3 +37,10 @@ somespacePalette.onChange(fn);      // notified on changes
 ```
 
 The secret `◍` button in the about page footer toggles random color cycling.
+
+### Cache busting
+
+`CSS/style.css` and `JS/palette.js` are requested with `?v=6` in every page
+(and precached by `sw.js`). When either file changes, bump the number in the
+HTML files and in `CACHE`/`ASSETS` in `sw.js`. That way visitors get the new
+file on their first load instead of a stale service-worker copy.

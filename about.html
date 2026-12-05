@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>About — somespace</title>
-    <link rel="stylesheet" href="CSS/style.css" type="text/css" />
-    <script src="JS/palette.js"></script>
+    <link rel="stylesheet" href="CSS/style.css?v=6" type="text/css" />
+    <script src="JS/palette.js?v=6"></script>
     <link
       rel="icon"
       type="image/x-icon"
@@ -210,6 +210,7 @@
     aria-label="Toggle rainbow colors for the header"
     aria-pressed="false"
     title="rainbow off"
+    style="display: none"
   >◍</button>
 </footer>
 <script>
@@ -263,7 +264,11 @@
   // secret: random color cycling for the header "space" word
   const cycleBtn = document.getElementById('spaceCycleBtn');
   const spacePalette = window.somespacePalette;
-  if (cycleBtn && spacePalette) {
+  const cycleReady = spacePalette &&
+    typeof spacePalette.mode === 'function' &&
+    typeof spacePalette.toggleCycle === 'function';
+  if (cycleBtn && cycleReady) {
+    cycleBtn.style.display = '';
     const syncCycle = () => {
       const cycling = spacePalette.mode() === 'cycle';
       cycleBtn.setAttribute('aria-pressed', String(cycling));
