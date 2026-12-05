@@ -41,8 +41,8 @@ body::-webkit-scrollbar {
 /* ===== Header ===== */
 
 /* Palette letter colors. JS/palette.js overwrites these on <html> before the
-   first paint; the values below are the default (frequencies) palette so the
-   word never flashes white while navigating. */
+   first paint with a fresh random color for each page load; the values below
+   are only a fallback so the word never flashes white. */
 :root {
   --palette-1: rgb(63, 47, 118);
   --palette-2: #6a1b9a;

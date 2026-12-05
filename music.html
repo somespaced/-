@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music — somespace</title>
-  <link rel="stylesheet" href="CSS/style.css?v=6" type="text/css" />
-    <script src="JS/palette.js?v=6"></script>
+  <link rel="stylesheet" href="CSS/style.css?v=7" type="text/css" />
+    <script src="JS/palette.js?v=7"></script>
     <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#100f0f">
   <meta property="og:type" content="website">
@@ -1573,17 +1573,14 @@
 
     function cyclePalette() {
       if (typeof paletteApi.next === 'function') {
-        paletteApi.next(); // persists and emits; onChange below refreshes the UI
+        paletteApi.next(); // page-local; onChange below refreshes the UI
       } else {
         paletteIndex = (paletteIndex + 1) % paletteOrder.length;
-        try { localStorage.setItem('somespace_palette', String(paletteIndex)); } catch (e) {}
-        if (window.somespacePalette) window.somespacePalette.colorSpace();
         refreshAfterPaletteChange();
       }
     }
 
-    // Keep this page in sync when the palette changes elsewhere (for example,
-    // from the secret control or another tab).
+    // Refresh this page after its own palette button changes the selection.
     if (typeof paletteApi.onChange === 'function') {
       paletteApi.onChange(function (state) {
         if (state.mode !== 'fixed') return; // leave the visualizer alone while cycling

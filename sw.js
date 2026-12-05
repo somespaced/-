@@ -1,8 +1,8 @@
-const CACHE = 'somespace-v6';
+const CACHE = 'somespace-v7';
 const ASSETS = [
   '/',
-  '/CSS/style.css?v=6',
-  '/JS/palette.js?v=6',
+  '/CSS/style.css?v=7',
+  '/JS/palette.js?v=7',
   '/manifest.json',
   '/Fonts/Heavitas.woff2',
   '/Media/Images/Square44x44Logo.targetsize-32.webp'

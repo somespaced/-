@@ -1,10 +1,14 @@
 /* Palette engine for the header word "space".
  *
- * This file loads synchronously in <head> so the colors are written to the
- * <html> element before the first paint. Navigating between pages therefore
- * never flashes white.
+ * Loads synchronously in <head> so the colors are written to <html> before the
+ * first paint. The default is the original "reload" behavior: a random color
+ * is picked each time a page loads (the generateRandomColor idea by Otto
+ * Benson). Nothing is persisted, so every page starts fresh.
  *
- * Adding a palette (site-wide):
+ * Controls are page-local. The music page's palette button only changes that
+ * page, and the about page's rainbow button only changes that page.
+ *
+ * Adding a palette (site-wide registry):
  *   - Add an entry to PALETTES below, and add its name to ORDER if the music
  *     page's palette button should include it.
  *   - Or from any page, after this script:
@@ -14,17 +18,17 @@
  *     to keep it out of the normal cycle.
  *
  * Controlling the word from any page:
- *   somespacePalette.set("ocean")       // fixed palette, persists site-wide
- *   somespacePalette.next()             // next palette in ORDER
- *   somespacePalette.setMode("cycle")   // random color cycling
- *   somespacePalette.toggleCycle()      // cycling on/off, persists
+ *   somespacePalette.set("ocean")       // fixed palette, this page only
+ *   somespacePalette.next()             // next palette in ORDER, this page only
+ *   somespacePalette.setMode("cycle")   // random color cycling, this page only
+ *   somespacePalette.setMode("load")    // back to random-on-reload
+ *   somespacePalette.toggleCycle()      // cycling on/off, this page only
  *   somespacePalette.onChange(fn)       // notified on palette/mode changes
  */
 (function () {
   'use strict';
 
-  var STORAGE_PALETTE = "somespace_palette";       // fixed palette name
-  var STORAGE_MODE = "somespace_palette_mode";     // "fixed" | "cycle"
+  var STALE_KEYS = ["somespace_palette", "somespace_palette_mode"];
   var DEFAULT_PALETTE = "frequencies";
   var LETTER_SLOTS = 12;                           // words up to 12 letters
   var CYCLE_MS = 220;
@@ -39,20 +43,13 @@
   };
   var ORDER = ["grayscale", "frequencies", "viridis", "inferno"];
 
-  var mode = "fixed";
+  var mode = "load";                 // "load" | "fixed" | "cycle"
+  var selectedName = DEFAULT_PALETTE;
   var timer = null;
   var cycleStep = 0;
   var lastApplied = [];
   var listeners = [];
   var rulesInjected = false;
-
-  function safeGet(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-
-  function safeSet(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) {}
-  }
 
   function indexFor(name) {
     for (var i = 0; i < ORDER.length; i++) {
@@ -61,7 +58,7 @@
     return -1;
   }
 
-  /* Accept a palette name, an index, or an old numeric storage value. */
+  /* Accept a palette name, an index, or an old numeric value. */
   function nameFor(value) {
     if (value === null || value === undefined) return null;
     if (typeof value === "number") return ORDER[value] || null;
@@ -70,22 +67,12 @@
     return null;
   }
 
-  function currentName() {
-    var saved = safeGet(STORAGE_PALETTE);
-    if (saved === null) return DEFAULT_PALETTE;
-    return nameFor(saved) || DEFAULT_PALETTE;
+  function selectedIndex() {
+    return Math.max(0, indexFor(selectedName));
   }
 
-  function currentIndex() {
-    return Math.max(0, indexFor(currentName()));
-  }
-
-  function paletteColors() {
-    return PALETTES[currentName()] || PALETTES[DEFAULT_PALETTE];
-  }
-
-  function readMode() {
-    return safeGet(STORAGE_MODE) === "cycle" ? "cycle" : "fixed";
+  function selectedColors() {
+    return PALETTES[selectedName] || PALETTES[DEFAULT_PALETTE];
   }
 
   function hexToRgb(hex) {
@@ -110,6 +97,14 @@
     var g = Math.round(c.g + (255 - c.g) * f);
     var b = Math.round(c.b + (255 - c.b) * f);
     return "rgb(" + r + ", " + g + ", " + b + ")";
+  }
+
+  /* The original reload behavior: one random color for the whole word. */
+  function randomHex() {
+    var n = Math.floor(Math.random() * 0x1000000);
+    var hex = n.toString(16);
+    while (hex.length < 6) hex = "0" + hex;
+    return "#" + hex;
   }
 
   /* Random cycling: a rotating rainbow with a little jitter per letter. */
@@ -167,18 +162,21 @@
     if (mode === "cycle") {
       applyColors(cyclingColors(LETTER_SLOTS));
       startTimer();
+    } else if (mode === "load") {
+      stopTimer();
+      applyColors([randomHex()]);
     } else {
       stopTimer();
-      applyColors(paletteColors());
+      applyColors(selectedColors());
     }
   }
 
   function emit() {
     var state = {
-      name: currentName(),
-      index: currentIndex(),
+      name: selectedName,
+      index: selectedIndex(),
       mode: mode,
-      colors: paletteColors(),
+      colors: selectedColors(),
       displayColors: lastApplied.slice()
     };
     for (var i = 0; i < listeners.length; i++) {
@@ -191,31 +189,33 @@
 
   function setPalette(value) {
     var name = nameFor(value);
-    if (!name) return currentIndex();
-    safeSet(STORAGE_PALETTE, name);
-    if (mode === "cycle") {
-      mode = "fixed";
-      safeSet(STORAGE_MODE, mode);
-    }
+    if (!name) return selectedIndex();
+    selectedName = name;
+    mode = "fixed";
     applyCurrent();
     emit();
     return indexFor(name);
   }
 
   function nextPalette() {
-    return setPalette(ORDER[(currentIndex() + 1) % ORDER.length]);
+    return setPalette(ORDER[(selectedIndex() + 1) % ORDER.length]);
   }
 
   function setMode(next) {
-    mode = next === "cycle" ? "cycle" : "fixed";
-    safeSet(STORAGE_MODE, mode);
+    if (next === "cycle") {
+      mode = "cycle";
+    } else if (next === "load" || next === "random") {
+      mode = "load";
+    } else {
+      mode = "fixed";
+    }
     applyCurrent();
     emit();
     return mode;
   }
 
   function toggleCycle() {
-    return setMode(mode === "cycle" ? "fixed" : "cycle");
+    return setMode(mode === "cycle" ? "load" : "cycle");
   }
 
   function register(name, colors, options) {
@@ -230,15 +230,15 @@
 
   /* Kept for backwards compatibility with pages that called colorSpace(). */
   function colorSpace(colors) {
-    applyColors(colors && colors.length ? colors : paletteColors());
+    applyColors(colors && colors.length ? colors : selectedColors());
   }
 
   window.somespacePalette = {
     palettes: PALETTES,
     order: ORDER,
-    index: currentIndex,
-    name: currentName,
-    colors: paletteColors,
+    index: selectedIndex,
+    name: function () { return selectedName; },
+    colors: selectedColors,
     displayColors: function () { return lastApplied.slice(); },
     mode: function () { return mode; },
     set: setPalette,
@@ -257,13 +257,6 @@
     }
   };
 
-  window.addEventListener("storage", function (e) {
-    if (e.key !== STORAGE_PALETTE && e.key !== STORAGE_MODE) return;
-    mode = readMode();
-    applyCurrent();
-    emit();
-  });
-
   /* Pause the cycle while the tab is hidden. */
   document.addEventListener("visibilitychange", function () {
     if (mode !== "cycle") return;
@@ -275,7 +268,14 @@
     }
   });
 
-  mode = readMode();
+  /* Older versions saved a site-wide palette; drop those keys. */
+  try {
+    for (var k = 0; k < STALE_KEYS.length; k++) {
+      localStorage.removeItem(STALE_KEYS[k]);
+    }
+  } catch (e) {}
+
+  mode = "load";
   injectLetterRules();
   applyCurrent();
 })();
