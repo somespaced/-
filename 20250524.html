@@ -92,17 +92,24 @@
          align-items: center;
          justify-content: center;
          cursor: zoom-out;
+         touch-action: none;
        }
 
        .zoom-overlay.active {
          display: flex;
        }
 
+       body.zoom-open {
+         overflow: hidden;
+       }
+
        .zoom-overlay img {
+         width: auto;
          max-width: 95vw;
          max-height: 95vh;
          object-fit: contain;
          border-radius: 8px;
+         cursor: zoom-out;
        }
 
        .zoom-counter {
@@ -167,37 +174,49 @@
 (function() {
   const imgs = Array.from(document.querySelectorAll('img'));
   if (!imgs.length) return;
+
   const overlay = document.createElement('div');
   overlay.className = 'zoom-overlay';
-  const img = document.createElement('img');
+  const zoomed = document.createElement('img');
   const counter = document.createElement('div');
   counter.className = 'zoom-counter';
-  overlay.appendChild(img);
+  overlay.appendChild(zoomed);
   overlay.appendChild(counter);
   document.body.appendChild(overlay);
 
   let currentIndex = 0;
   let wheelLock = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let swiped = false;
 
   function show(i) {
     currentIndex = (i + imgs.length) % imgs.length;
-    img.src = imgs[currentIndex].src;
+    zoomed.src = imgs[currentIndex].src;
     counter.textContent = (currentIndex + 1) + ' / ' + imgs.length;
     overlay.classList.add('active');
+    document.body.classList.add('zoom-open');
   }
 
   function close() {
     overlay.classList.remove('active');
+    document.body.classList.remove('zoom-open');
   }
 
   imgs.forEach((el, i) => {
     el.addEventListener('click', () => show(i));
   });
 
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) close();
+  // Clicking the image or the backdrop closes the overlay, like the about page.
+  overlay.addEventListener('click', () => {
+    if (swiped) {
+      swiped = false;
+      return;
+    }
+    close();
   });
 
+  // Wheel / trackpad scrolling flips through the images.
   overlay.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (wheelLock) return;
@@ -205,6 +224,28 @@
     if (e.deltaY > 0) show(currentIndex + 1);
     else if (e.deltaY < 0) show(currentIndex - 1);
     setTimeout(() => { wheelLock = false; }, 250);
+  }, { passive: false });
+
+  // Touch: swipe to flip through the images, tap to close.
+  overlay.addEventListener('touchstart', (e) => {
+    const t = e.changedTouches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    swiped = false;
+  }, { passive: true });
+
+  overlay.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (Math.abs(dx) < 40 && Math.abs(dy) < 40) return;
+    swiped = true;
+    e.preventDefault();
+    if (Math.abs(dx) > Math.abs(dy)) {
+      show(currentIndex + (dx < 0 ? 1 : -1));
+    } else {
+      show(currentIndex + (dy < 0 ? 1 : -1));
+    }
   }, { passive: false });
 
   document.addEventListener('keydown', (e) => {
