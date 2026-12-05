@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>About — somespace</title>
     <link rel="stylesheet" href="CSS/style.css" type="text/css" />
-    <script src="JS/palette.js" defer></script>
+    <script src="JS/palette.js"></script>
     <link
       rel="icon"
       type="image/x-icon"
@@ -103,6 +103,26 @@
         color: rgb(255, 252, 240);
       }
 
+      /* secret control: toggles random colors for the header word */
+      .secret-color-btn {
+        display: inline-block;
+        margin: 8px auto;
+        padding: 2px 8px;
+        border: 0;
+        background: none;
+        color: rgb(120, 120, 120);
+        font-size: medium;
+        line-height: 1;
+        cursor: pointer;
+        opacity: 0.45;
+        transition: opacity 0.2s ease, color 0.2s ease;
+      }
+
+      .secret-color-btn:hover,
+      .secret-color-btn:focus-visible {
+        opacity: 1;
+      }
+
       .zoom-overlay {
         display: none;
         position: fixed;
@@ -149,7 +169,7 @@
     </symbol>
   </svg>
 <header><h1><span id="span" style="color: rgb(255, 252, 240);">©
-     <a href="./" id="left" style="color: rgb(255, 252, 240);cursor: grab;text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab;text-decoration: none;">space </a></span>
+     <a href="./" id="left" style="color: rgb(255, 252, 240);cursor: grab;text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab;text-decoration: none;"><span>s</span><span>p</span><span>a</span><span>c</span><span>e</span> </a></span>
       <script>
         document
           .getElementById("span")
@@ -182,6 +202,16 @@
     <a href="https://somespace.bandcamp.com">Bandcamp</a> -
     <a href="http://youtube.com/c/somespace">Youtube</a>
   </small>
+<footer>
+  <button
+    id="spaceCycleBtn"
+    class="secret-color-btn"
+    type="button"
+    aria-label="Toggle rainbow colors for the header"
+    aria-pressed="false"
+    title="rainbow off"
+  >◍</button>
+</footer>
 <script>
 (function() {
   // click-to-zoom lightbox
@@ -229,11 +259,30 @@
       }, 1250);
     });
   }
+
+  // secret: random color cycling for the header "space" word
+  const cycleBtn = document.getElementById('spaceCycleBtn');
+  const spacePalette = window.somespacePalette;
+  if (cycleBtn && spacePalette) {
+    const syncCycle = () => {
+      const cycling = spacePalette.mode() === 'cycle';
+      cycleBtn.setAttribute('aria-pressed', String(cycling));
+      cycleBtn.title = cycling ? 'rainbow on' : 'rainbow off';
+      cycleBtn.style.color = cycling
+        ? 'hsl(' + Math.floor(Math.random() * 360) + ', 85%, 63%)'
+        : '';
+    };
+    syncCycle();
+    cycleBtn.addEventListener('click', () => {
+      spacePalette.toggleCycle();
+      syncCycle();
+    });
+    if (typeof spacePalette.onChange === 'function') {
+      spacePalette.onChange(syncCycle);
+    }
+  }
 })();
 </script>
-<footer>
-  <br />
-</footer>
 
 </body>
 </html>

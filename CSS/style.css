@@ -1,10 +1,12 @@
 @font-face {
   font-family: "Heavyass";
-  src: url("../Fonts/Heavitas.eot") format("embedded-opentype"),
+  /* woff2 first so the browser uses the preloaded, service-worker-cached file
+     instead of fetching the larger .woff on every navigation (font flash). */
+  src: url("../Fonts/Heavitas.woff2") format("woff2"),
        url("../Fonts/Heavitas.woff") format("woff"),
-       url("../Fonts/Heavitas.woff2") format("woff2"),
        url("../Fonts/Heavitas.ttf") format("truetype"),
-       url("../Fonts/Heavitas.svg#Heavitas") format("svg");
+       url("../Fonts/Heavitas.svg#Heavitas") format("svg"),
+       url("../Fonts/Heavitas.eot") format("embedded-opentype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -37,6 +39,23 @@ body::-webkit-scrollbar {
 }
 
 /* ===== Header ===== */
+
+/* Palette letter colors. JS/palette.js overwrites these on <html> before the
+   first paint; the values below are the default (frequencies) palette so the
+   word never flashes white while navigating. */
+:root {
+  --palette-1: rgb(63, 47, 118);
+  --palette-2: #6a1b9a;
+  --palette-3: #b02a7a;
+  --palette-4: #f07c2a;
+  --palette-5: #ffe600;
+}
+
+/* JS/palette.js injects one rule per letter (nth-child) so the word can grow
+   without touching this file. This is only the fallback if that fails. */
+#right span {
+  color: var(--palette-1, rgb(255, 252, 240));
+}
 
 header {
   width: 86%;

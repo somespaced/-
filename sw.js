@@ -1,4 +1,4 @@
-const CACHE = 'somespace-v3';
+const CACHE = 'somespace-v5';
 const ASSETS = [
   '/',
   '/CSS/style.css',

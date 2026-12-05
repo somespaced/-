@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Music — somespace</title>
   <link rel="stylesheet" href="CSS/style.css" type="text/css" />
-    <script src="JS/palette.js" defer></script>
+    <script src="JS/palette.js"></script>
     <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#100f0f">
   <meta property="og:type" content="website">
@@ -811,7 +811,7 @@
   <header>
     <h1>
       <span id="span" style="color: rgb(255, 252, 240);">©
-        <a href="./" id="left" style="color: rgb(255, 252, 240); cursor: grab; text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab; text-decoration: none;">space </a>
+        <a href="./" id="left" style="color: rgb(255, 252, 240); cursor: grab; text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab; text-decoration: none;"><span>s</span><span>p</span><span>a</span><span>c</span><span>e</span> </a>
       </span>
       <script>
         document.getElementById("span").appendChild(document.createTextNode(new Date().getFullYear()));
@@ -1066,22 +1066,12 @@
     let waveformMode = localStorage.getItem('wfMode') || 'spectrum';
     let specImg = null;
 
-    const palettes = {
-      frequencies: ["#2d1b69","#6a1b9a","#b02a7a","#f07c2a","#ffe600"],
-      viridis: ["#440154","#3b528b","#21918c","#5ec962","#fde725"],
-      inferno: ["#000004","#57106e","#bc3754","#f98e09","#fcffa4"],
-      plasma: ["#0d0887","#7e03a8","#cc4778","#f89540","#f0f921"],
-      cividis: ["#002051","#3c4d6e","#7f7c75","#bbaf71","#fdea45"],
-      grayscale: ["#000000","#444444","#888888","#bbbbbb","#ffffff"]
-    };
-    const paletteOrder = ['grayscale','frequencies','viridis','inferno'];
-    let paletteIndex = 0;
-    try {
-      const saved = parseInt(localStorage.getItem('somespace_palette'), 10);
-      if (!isNaN(saved) && saved >= 0 && saved < paletteOrder.length) paletteIndex = saved;
-      // default to original color (frequencies, index 1)
-      if (localStorage.getItem('somespace_palette') === null) paletteIndex = 1;
-    } catch (e) {}
+    // Palette registry lives in JS/palette.js so the header word, this page,
+    // and any secret controls all share one list. Add palettes there.
+    const paletteApi = window.somespacePalette;
+    const palettes = paletteApi.palettes;
+    const paletteOrder = paletteApi.order;
+    let paletteIndex = typeof paletteApi.index === 'function' ? paletteApi.index() : 0;
 
     function hexToRgb(hex) {
       const h = hex.replace('#','');
@@ -1571,16 +1561,34 @@
       paletteBtn.setAttribute('aria-label', 'Color palette: ' + name);
     }
 
-    function cyclePalette() {
-      paletteIndex = (paletteIndex + 1) % paletteOrder.length;
-      try { localStorage.setItem('somespace_palette', String(paletteIndex)); } catch (e) {}
+    function refreshAfterPaletteChange() {
+      if (typeof paletteApi.index === 'function') paletteIndex = paletteApi.index();
       updatePaletteButton();
-      if (window.somespacePalette) window.somespacePalette.colorSpace();
       // re-render current frame without starting a second raf loop
       if (analyser && waveformMode !== 'off') {
         if (wafRaf) { cancelAnimationFrame(wafRaf); wafRaf = null; }
         drawWaveform();
       }
+    }
+
+    function cyclePalette() {
+      if (typeof paletteApi.next === 'function') {
+        paletteApi.next(); // persists and emits; onChange below refreshes the UI
+      } else {
+        paletteIndex = (paletteIndex + 1) % paletteOrder.length;
+        try { localStorage.setItem('somespace_palette', String(paletteIndex)); } catch (e) {}
+        if (window.somespacePalette) window.somespacePalette.colorSpace();
+        refreshAfterPaletteChange();
+      }
+    }
+
+    // Keep this page in sync when the palette changes elsewhere (for example,
+    // from the secret control or another tab).
+    if (typeof paletteApi.onChange === 'function') {
+      paletteApi.onChange(function (state) {
+        if (state.mode !== 'fixed') return; // leave the visualizer alone while cycling
+        refreshAfterPaletteChange();
+      });
     }
     let uiMode = 0; // 0 = full ui, 1 = title only
     function toggleUI() {
