@@ -259,7 +259,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background-color: rgb(10, 10, 10);
+      background-color: rgb(16, 15, 15);
       padding: 8px 12px;
       z-index: 10;
       display: none;
@@ -1867,8 +1867,8 @@
       const mw = document.querySelector('.music-wrapper');
       const h3 = document.querySelector('h3');
       const playerBar = document.getElementById('playerBar');
-      // The site header belongs to the full UI; modes 1 and 2 are chrome-free.
-      if (header) header.style.display = full ? '' : 'none';
+      // The site header stays visible in every mode, like the player bar.
+      if (header) header.style.display = '';
       if (mw) mw.style.display = full ? '' : 'none';
       if (h3) h3.style.display = full ? '' : 'none';
       if (playerBar) playerBar.style.display = ''; // bottom controls always visible
