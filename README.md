@@ -46,9 +46,26 @@ somespacePalette.onChange(fn);      // notified on changes
 The secret `◍` button in the about page footer toggles random color cycling for
 that page.
 
+### File layout
+
+- `CSS/style.css` — shared page layout, typography, header, buttons, lightbox.
+- `CSS/music.css` — music page layout and player styles.
+- `CSS/email-vendor.css` — MailerLite signup-form styles.
+- `JS/palette.js` — palette registry and header word colors.
+- `JS/site.js` — footer year and service-worker registration.
+- `JS/lightbox.js` — shared image zoom overlay (`data-lightbox`).
+- `JS/music/visualizer.js` — spectrum/waveform renderer.
+- `JS/music/player.js` — track list, audio player, and page controls.
+
 ### Cache busting
 
-`CSS/style.css` and `JS/palette.js` are requested with `?v=7` in every page
-(and precached by `sw.js`). When either file changes, bump the number in the
-HTML files and in `CACHE`/`ASSETS` in `sw.js`. That way visitors get the new
-file on their first load instead of a stale service-worker copy.
+`CACHE = 'somespace-v11'` in `sw.js` is the single source of truth. Every
+`?v=11` in the HTML and the precache list is kept in sync with it:
+
+```sh
+python tools/site_version.py --bump    # bump sw.js, HTML and README together
+python tools/site_version.py --check   # fail if any file drifted
+```
+
+Run `--bump` after changing CSS/JS, so visitors get the new file on their first
+load instead of a stale service-worker copy.

@@ -1,8 +1,13 @@
-const CACHE = 'somespace-v7';
+const CACHE = 'somespace-v11';
 const ASSETS = [
   '/',
-  '/CSS/style.css?v=7',
-  '/JS/palette.js?v=7',
+  '/CSS/style.css?v=11',
+  '/CSS/music.css?v=11',
+  '/JS/palette.js?v=11',
+  '/JS/site.js?v=11',
+  '/JS/lightbox.js?v=11',
+  '/JS/music/visualizer.js?v=11',
+  '/JS/music/player.js?v=11',
   '/manifest.json',
   '/Fonts/Heavitas.woff2',
   '/Media/Images/Square44x44Logo.targetsize-32.webp'
@@ -22,6 +27,14 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
+function putInCache(req, res) {
+  if (res && res.status === 200 && res.type === 'basic') {
+    const clone = res.clone();
+    caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
+  }
+  return res;
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -31,13 +44,7 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const clone = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
-          }
-          return res;
-        })
+        .then((res) => putInCache(req, res))
         .catch(() => caches.match(req).then((cached) => cached || caches.match('/')))
     );
     return;
@@ -46,13 +53,9 @@ self.addEventListener('fetch', (e) => {
   // Cache-first with background refresh for static assets.
   e.respondWith(
     caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const clone = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
-        }
-        return res;
-      }).catch(() => cached);
+      const fetchPromise = fetch(req)
+        .then((res) => putInCache(req, res))
+        .catch(() => cached);
       return cached || fetchPromise;
     })
   );

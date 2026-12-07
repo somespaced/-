@@ -247,6 +247,7 @@
     toggleCycle: toggleCycle,
     register: register,
     colorSpace: colorSpace,
+    hexToRgb: hexToRgb,
     onChange: function (fn) {
       if (typeof fn !== "function") return function () {};
       listeners.push(fn);
@@ -275,7 +276,6 @@
     }
   } catch (e) {}
 
-  mode = "load";
   injectLetterRules();
   applyCurrent();
 })();
