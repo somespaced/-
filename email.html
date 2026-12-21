@@ -77,6 +77,7 @@ button:active {
 }
     </style>
     <link rel="stylesheet" href="CSS/email-vendor.css?v=12" type="text/css" />
+    <link rel="stylesheet" href="https://assets.mlcdn.com/fonts.css?version=1747992" />
     <style>
       /* Match the shared page column on wide screens (vendor caps at 420px). */
       #mailerFormWrap #mlb2-26374268.ml-form-embedContainer {
@@ -85,6 +86,30 @@ button:active {
       }
       #mailerFormWrap #mlb2-26374268.ml-form-embedContainer .ml-form-embedWrapper.embedForm {
         max-width: var(--page-max, 420px);
+      }
+
+      /* Align the footer with the page column and match the Resources legend. */
+      body.page footer {
+        width: var(--page-width, 86%);
+        max-width: var(--page-max, 420px);
+        margin: 20px auto 24px;
+        color: rgb(206, 205, 195);
+        font-family: "Helvetica", sans-serif;
+        font-size: x-small;
+        line-height: 1.4;
+        text-align: left;
+      }
+      @media (max-width: 719.98px) {
+        body.page footer {
+          font-size: small;
+        }
+      }
+      body.page footer p {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        color: inherit;
       }
 
       /* The vendor CSS paints its buttons blue on hover. On touch that hover
@@ -116,11 +141,9 @@ button:active {
 
   <h3><svg class="icon heading-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-mail"></use></svg> Email List</h3>
 <p></p>
-<img src="Media/Images/cornersky.webp" alt="HTML5 Icon" loading="lazy" decoding="async">
+<img src="Media/Images/cornersky.webp" alt="A modern building with blue sky above" loading="lazy" decoding="async">
 <p></p>
-<button type="button" id="loadMailerBtn" class="primary" style="margin: 12px auto; display: block;">Join the email list</button>
-<p style="margin: 0 auto 12px;"><small>The signup form is provided by MailerLite, which may collect your email and standard request data. See <a href="https://www.mailerlite.com/legal/privacy-policy" target="_blank" rel="noopener">MailerLite's privacy policy</a>.</small></p>
-<div id="mailerFormWrap" style="display: none;">
+<div id="mailerFormWrap">
 <div id="mlb2-26374268" class="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-26374268">
       <div class="ml-form-align-center ">
         <div class="ml-form-embedWrapper embedForm">
@@ -203,52 +226,14 @@ button:active {
     }
       </script>
 
-<script>
-  (function () {
-    var button = document.getElementById('loadMailerBtn');
-    var wrap = document.getElementById('mailerFormWrap');
-    if (!button || !wrap) return;
-    var loaded = false;
-    var open = false;
-
-    function setOpen(next) {
-      open = next;
-      wrap.style.display = open ? '' : 'none';
-      button.textContent = open ? 'Hide signup form' : 'Join the email list';
-      button.setAttribute('aria-expanded', String(open));
-    }
-
-    button.setAttribute('aria-controls', 'mailerFormWrap');
-    button.setAttribute('aria-expanded', 'false');
-
-    button.addEventListener('click', function () {
-      setOpen(!open);
-      if (!open || loaded) return;
-      loaded = true;
-
-      var fontStyle = document.createElement('link');
-      fontStyle.rel = 'stylesheet';
-      fontStyle.href = 'https://assets.mlcdn.com/fonts.css?version=1747992';
-      document.head.appendChild(fontStyle);
-
-      var script = document.createElement('script');
-      script.src = 'https://groot.mailerlite.com/js/w/webforms.min.js?v176e10baa5e7ed80d35ae235be3d5024';
-      script.onerror = function () {
-        loaded = false;
-        setOpen(false);
-        button.textContent = 'Signup form could not load. Please try again.';
-      };
-      document.body.appendChild(script);
-    });
-  })();
-</script>
+<script src="https://groot.mailerlite.com/js/w/webforms.min.js?v176e10baa5e7ed80d35ae235be3d5024" defer></script>
 
       <h2></h2>
 
   <br />
   <br />
 <footer>
-  <br />
+  <p>The signup form is provided by MailerLite, which may collect your email and standard request data. See <a href="https://www.mailerlite.com/legal/privacy-policy" target="_blank" rel="noopener">MailerLite's privacy policy</a>.</p>
 </footer>
 
 </body>
