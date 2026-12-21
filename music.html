@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Music — somespace</title>
   <link rel="stylesheet" href="CSS/style.css?v=11" type="text/css" />
   <link rel="stylesheet" href="CSS/music.css?v=11" type="text/css" />
@@ -97,7 +100,7 @@
   <h3><svg class="icon heading-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-disc"></use></svg> Music</h3>
   <div class="music-wrapper">
     <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="search tracks or dates..." aria-label="Search tracks or dates">
+      <input type="text" id="searchInput" placeholder="search tracks or dates..." aria-label="Search tracks or dates" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
       <div class="sort-buttons">
         <button class="sort-btn" data-sort="date" id="sortDate">date ↓</button>
         <button class="sort-btn" data-sort="name" id="sortName">name ↓</button>

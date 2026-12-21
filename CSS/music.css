@@ -57,7 +57,7 @@ body.ui-hidden h3 {
 .music-wrapper {
   width: 86%;
   max-width: 420px;
-  margin: 20px auto 120px;
+  margin: 20px auto calc(120px + env(safe-area-inset-bottom, 0px));
 }
 
 .track-list {
@@ -81,6 +81,14 @@ body.ui-hidden h3 {
   font-size: small;
   box-sizing: border-box;
   outline: none;
+  touch-action: manipulation;
+}
+
+/* 16px stops iOS from zooming the page when the field gets focus. */
+@media (pointer: coarse) {
+  .search-bar input {
+    font-size: 16px;
+  }
 }
 
 .sort-buttons {
@@ -116,10 +124,19 @@ body.ui-hidden h3 {
   cursor: pointer;
   background-color: rgb(0, 0, 0);
   transition: background-color 0.2s ease, border-color 0.2s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.track:hover {
+.track:active {
   background-color: rgb(20, 20, 20);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .track:hover {
+    background-color: rgb(20, 20, 20);
+  }
 }
 
 .track.active {
@@ -177,12 +194,23 @@ body.ui-hidden h3 {
   outline: none;
   box-sizing: border-box;
   vertical-align: middle;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.play-trigger:hover,
-.action-btn:hover {
+.play-trigger:active,
+.action-btn:active {
   background-color: rgb(255, 252, 240);
   color: rgb(16, 15, 15);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .play-trigger:hover,
+  .action-btn:hover {
+    background-color: rgb(255, 252, 240);
+    color: rgb(16, 15, 15);
+  }
 }
 
 /* BOTTOM PLAYER */
@@ -192,7 +220,9 @@ body.ui-hidden h3 {
   left: 0;
   right: 0;
   background-color: rgb(16, 15, 15);
-  padding: 8px 12px;
+  padding: 8px calc(12px + env(safe-area-inset-right, 0px))
+    calc(8px + env(safe-area-inset-bottom, 0px))
+    calc(12px + env(safe-area-inset-left, 0px));
   z-index: 10;
   display: none;
 }
@@ -312,9 +342,16 @@ body.ui-hidden h3 {
   vertical-align: middle;
 }
 
-.ctrl-btn:hover {
+.ctrl-btn:active {
   background-color: rgb(255, 252, 240);
   color: rgb(16, 15, 15);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ctrl-btn:hover {
+    background-color: rgb(255, 252, 240);
+    color: rgb(16, 15, 15);
+  }
 }
 
 .svg-sprite {
@@ -581,14 +618,24 @@ body.ui-hidden h3 {
   background: rgb(255, 252, 240);
 }
 
-.speed-option:hover,
+@media (hover: hover) and (pointer: fine) {
+  .speed-option:hover {
+    border: none;
+    background-color: rgb(255, 252, 240);
+    color: rgb(16, 15, 15);
+  }
+
+  .speed-option[aria-checked="true"]:hover::before {
+    background: rgb(16, 15, 15);
+  }
+}
+
 .speed-option:focus-visible {
   border: none;
   background-color: rgb(255, 252, 240);
   color: rgb(16, 15, 15);
 }
 
-.speed-option[aria-checked="true"]:hover::before,
 .speed-option[aria-checked="true"]:focus-visible::before {
   background: rgb(16, 15, 15);
 }
@@ -596,7 +643,7 @@ body.ui-hidden h3 {
 .now-playing-label {
   position: fixed;
   left: max(7%, calc(50% - 210px));
-  top: 100px;
+  top: calc(100px + env(safe-area-inset-top, 0px));
   z-index: 1002;
   display: none;
   align-items: center;
@@ -663,12 +710,20 @@ button.ctrl-btn:focus {
   background: none;
 }
 
-button.ctrl-btn:hover,
 button.ctrl-btn:active {
   border: none !important;
   box-shadow: none !important;
   background-color: rgb(255, 252, 240);
   color: rgb(16, 15, 15);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.ctrl-btn:hover {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: rgb(255, 252, 240);
+    color: rgb(16, 15, 15);
+  }
 }
 
 button.sort-btn,
@@ -679,8 +734,10 @@ button.sort-btn:active {
   box-shadow: none !important;
 }
 
-button.sort-btn:hover {
-  border-color: rgb(255, 252, 240) !important;
-  color: rgb(255, 252, 240);
-  background-color: rgb(16, 15, 15);
+@media (hover: hover) and (pointer: fine) {
+  button.sort-btn:hover {
+    border-color: rgb(255, 252, 240) !important;
+    color: rgb(255, 252, 240);
+    background-color: rgb(16, 15, 15);
+  }
 }

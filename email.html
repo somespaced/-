@@ -2,7 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#100f0f" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Email List — somespace</title>
     <link rel="stylesheet" href="CSS/style.css?v=11" type="text/css" />
     <script src="JS/palette.js?v=11"></script>
@@ -48,14 +52,44 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+button:active {
   border: 4px solid rgb(255, 252, 240);
   background-color: rgb(16, 15, 15);
   color: rgb(255, 252, 240);
-  transition-duration: 0.3s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:hover {
+    border: 4px solid rgb(255, 252, 240);
+    background-color: rgb(16, 15, 15);
+    color: rgb(255, 252, 240);
+    transition-duration: 0.3s;
+  }
+}
+
+/* MailerLite renders its inputs at 14px; iOS would zoom the page on focus. */
+@media (pointer: coarse) {
+  #mailerFormWrap #mlb2-26374268 input,
+  #mailerFormWrap #mlb2-26374268 textarea,
+  #mailerFormWrap #mlb2-26374268 select {
+    font-size: 16px !important;
+  }
 }
     </style>
     <link rel="stylesheet" href="CSS/email-vendor.css?v=11" type="text/css" />
+    <style>
+      /* The vendor CSS paints its buttons blue on hover. On touch that hover
+         sticks after the tap, so neutralize it where hover is unavailable. */
+      @media (hover: none) {
+        #mlb2-26374268.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow button:hover {
+          background-color: #969696 !important;
+          border-color: #969696 !important;
+        }
+        #mlb2-26374268.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover {
+          background-color: #969696 !important;
+        }
+      }
+    </style>
 
     </head>
 <body class="page">
@@ -99,7 +133,7 @@ button:hover {
                         <div class="ml-field-group ml-field-email ml-validate-email ml-validate-required">
 
                           <!-- input -->
-                      <input type="email" class="form-control" data-inputmask="" name="fields[email]" placeholder="example@contact.com" autocomplete="email">
+                      <input type="email" class="form-control" data-inputmask="" name="fields[email]" placeholder="example@contact.com" autocomplete="email" inputmode="email" enterkeyhint="send" autocapitalize="none" autocorrect="off" spellcheck="false">
                       <!-- /input -->
                         </div>
 

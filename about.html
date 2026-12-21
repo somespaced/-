@@ -2,7 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#100f0f" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>About — somespace</title>
     <link rel="stylesheet" href="CSS/style.css?v=11" type="text/css" />
     <script src="JS/palette.js?v=11"></script>
@@ -55,9 +59,16 @@
         cursor: pointer;
       }
 
-      .copy-email-btn:hover {
+      .copy-email-btn:active {
         border-color: rgb(255, 252, 240);
         color: rgb(255, 252, 240);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .copy-email-btn:hover {
+          border-color: rgb(255, 252, 240);
+          color: rgb(255, 252, 240);
+        }
       }
 
       /* secret control: toggles random colors for the header word */
@@ -75,9 +86,14 @@
         transition: opacity 0.2s ease, color 0.2s ease;
       }
 
-      .secret-color-btn:hover,
       .secret-color-btn:focus-visible {
         opacity: 1;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .secret-color-btn:hover {
+          opacity: 1;
+        }
       }
     </style>
   </head>
