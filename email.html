@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Email List — somespace</title>
-    <link rel="stylesheet" href="CSS/style.css?v=11" type="text/css" />
-    <script src="JS/palette.js?v=11"></script>
-    <script src="JS/site.js?v=11" defer></script>
+    <link rel="stylesheet" href="CSS/style.css?v=12" type="text/css" />
+    <script src="JS/palette.js?v=12"></script>
+    <script src="JS/site.js?v=12" defer></script>
     <link
       rel="icon"
       type="image/x-icon"
@@ -76,8 +76,17 @@ button:active {
   }
 }
     </style>
-    <link rel="stylesheet" href="CSS/email-vendor.css?v=11" type="text/css" />
+    <link rel="stylesheet" href="CSS/email-vendor.css?v=12" type="text/css" />
     <style>
+      /* Match the shared page column on wide screens (vendor caps at 420px). */
+      #mailerFormWrap #mlb2-26374268.ml-form-embedContainer {
+        width: var(--page-width, 86%) !important;
+        max-width: var(--page-max, 420px);
+      }
+      #mailerFormWrap #mlb2-26374268.ml-form-embedContainer .ml-form-embedWrapper.embedForm {
+        max-width: var(--page-max, 420px);
+      }
+
       /* The vendor CSS paints its buttons blue on hover. On touch that hover
          sticks after the tap, so neutralize it where hover is unavailable. */
       @media (hover: none) {
@@ -200,11 +209,21 @@ button:active {
     var wrap = document.getElementById('mailerFormWrap');
     if (!button || !wrap) return;
     var loaded = false;
+    var open = false;
+
+    function setOpen(next) {
+      open = next;
+      wrap.style.display = open ? '' : 'none';
+      button.textContent = open ? 'Hide signup form' : 'Join the email list';
+      button.setAttribute('aria-expanded', String(open));
+    }
+
+    button.setAttribute('aria-controls', 'mailerFormWrap');
+    button.setAttribute('aria-expanded', 'false');
 
     button.addEventListener('click', function () {
-      wrap.style.display = '';
-      button.style.display = 'none';
-      if (loaded) return;
+      setOpen(!open);
+      if (!open || loaded) return;
       loaded = true;
 
       var fontStyle = document.createElement('link');
@@ -215,8 +234,8 @@ button:active {
       var script = document.createElement('script');
       script.src = 'https://groot.mailerlite.com/js/w/webforms.min.js?v176e10baa5e7ed80d35ae235be3d5024';
       script.onerror = function () {
-        wrap.style.display = 'none';
-        button.style.display = '';
+        loaded = false;
+        setOpen(false);
         button.textContent = 'Signup form could not load. Please try again.';
       };
       document.body.appendChild(script);

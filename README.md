@@ -57,10 +57,18 @@ that page.
 - `JS/music/visualizer.js` — spectrum/waveform renderer.
 - `JS/music/player.js` — track list, audio player, and page controls.
 
+### Layout widths
+
+`CSS/style.css` defines the shared page column tokens: `--page-width: 86%` and
+`--page-max` (420px on phones, 640px from 720px up). Page CSS should use these
+tokens instead of hard-coded widths. From 720px up the music track list switches
+to a two-column grid, the resources page switches from cards back to a table,
+and the email form matches the same column width.
+
 ### Cache busting
 
-`CACHE = 'somespace-v11'` in `sw.js` is the single source of truth. Every
-`?v=11` in the HTML and the precache list is kept in sync with it:
+`CACHE = 'somespace-v12'` in `sw.js` is the single source of truth. Every
+`?v=12` in the HTML and the precache list is kept in sync with it:
 
 ```sh
 python tools/site_version.py --bump    # bump sw.js, HTML and README together

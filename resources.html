@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Resources — somespace</title>
-    <link rel="stylesheet" href="CSS/style.css?v=11" type="text/css" />
-    <script src="JS/palette.js?v=11"></script>
-    <script src="JS/site.js?v=11" defer></script>
+    <link rel="stylesheet" href="CSS/style.css?v=12" type="text/css" />
+    <script src="JS/palette.js?v=12"></script>
+    <script src="JS/site.js?v=12" defer></script>
     <link
       rel="icon"
       type="image/x-icon"
@@ -18,12 +18,17 @@
     />
     <style>
       .res-wrap {
-        width: 86%;
-        max-width: 420px;
+        width: var(--page-width, 86%);
+        max-width: var(--page-max, 420px);
         margin: 4px auto;
         border: 1px solid rgb(150, 150, 150);
         border-radius: 10px;
-        overflow: hidden;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: rgb(150, 150, 150) transparent;
       }
       table.res {
         width: 100%;
@@ -45,7 +50,7 @@
       table.res td a {
         color: rgb(180, 215, 255);
         text-decoration: none;
-        word-break: break-all;
+        overflow-wrap: anywhere;
       }
       table.res tr.section td {
         color: rgb(255, 252, 240);
@@ -59,12 +64,120 @@
         white-space: nowrap;
       }
       .legend {
-        width: 86%;
-        max-width: 420px;
+        width: var(--page-width, 86%);
+        max-width: var(--page-max, 420px);
         margin: 4px auto;
         font-size: x-small;
         color: rgb(150, 150, 150);
         text-align: left;
+      }
+
+      /* On phones the table becomes a list of readable cards instead of a
+         horizontally scrolling grid. Desktop keeps the table layout. */
+      @media (max-width: 719.98px) {
+        .res-wrap {
+          border: 0;
+          border-radius: 0;
+          overflow: visible;
+        }
+        table.res,
+        table.res tbody,
+        table.res tr,
+        table.res td {
+          display: block;
+          width: 100%;
+          box-sizing: border-box;
+        }
+        table.res thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        table.res tr:not(.section) {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0 6px;
+          margin: 0 0 8px;
+          padding: 10px 12px;
+          border: 1px solid rgb(150, 150, 150);
+          border-radius: 10px;
+          background-color: rgb(0, 0, 0);
+        }
+        table.res tr.section {
+          display: block;
+          margin: 16px 0 6px;
+        }
+        table.res tr.section:first-child {
+          margin-top: 4px;
+        }
+        table.res tr.section td {
+          display: block;
+          padding: 0 2px;
+          border: 0;
+          background: none;
+          font-size: small;
+        }
+        table.res tr:not(.section) td {
+          display: block;
+          width: auto;
+          border: 0;
+          padding: 0;
+        }
+        table.res tr:not(.section) td:first-child {
+          flex: 1 0 100%;
+          padding-bottom: 6px;
+        }
+        table.res tr:not(.section) td:first-child a {
+          display: inline-block;
+          padding: 2px 0;
+          font-size: 1rem;
+          font-weight: bold;
+          line-height: 1.25;
+        }
+        table.res tr:not(.section) td.chk {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 3px 8px;
+          border: 1px solid rgb(70, 70, 70);
+          border-radius: 999px;
+          background-color: rgb(24, 24, 24);
+          color: rgb(206, 205, 195);
+          font-size: x-small;
+          line-height: 1;
+          text-align: left;
+        }
+        table.res tr:not(.section) td.chk::before {
+          color: rgb(160, 160, 160);
+        }
+        table.res tr:not(.section) td.chk:nth-child(2)::before {
+          content: "Free";
+        }
+        table.res tr:not(.section) td.chk:nth-child(3)::before {
+          content: "Open Source";
+        }
+        table.res tr:not(.section) td.chk .icon {
+          width: 14px;
+          height: 14px;
+          vertical-align: 0;
+        }
+        table.res tr:not(.section) td:last-child {
+          flex: 1 0 100%;
+          margin-top: 8px;
+          padding-top: 8px;
+          border-top: 1px solid rgb(60, 60, 60);
+          font-size: small;
+          line-height: 1.35;
+          color: rgb(206, 205, 195);
+        }
+        .legend {
+          font-size: small;
+          line-height: 1.4;
+        }
       }
     </style>
   </head>

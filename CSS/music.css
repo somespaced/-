@@ -55,8 +55,8 @@ body.ui-hidden h3 {
 /* MUSIC LAYOUT */
 
 .music-wrapper {
-  width: 86%;
-  max-width: 420px;
+  width: var(--page-width, 86%);
+  max-width: var(--page-max, 420px);
   margin: 20px auto calc(120px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -64,6 +64,15 @@ body.ui-hidden h3 {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* On desktop the track list uses the wider column as a two-up grid. */
+@media (min-width: 720px) {
+  .track-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
 }
 
 .search-bar {
@@ -149,11 +158,15 @@ body.ui-hidden h3 {
   display: flex;
   flex-direction: column;
   text-align: left;
+  flex: 1;
+  min-width: 0;
+  margin-right: 8px;
 }
 
 .track-title {
   font-weight: bold;
   color: rgb(150, 150, 150);
+  overflow-wrap: anywhere;
 }
 
 .track.active .track-title {
@@ -167,8 +180,10 @@ body.ui-hidden h3 {
 
 .track-actions {
   display: flex;
+  align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .play-trigger,
@@ -220,9 +235,9 @@ body.ui-hidden h3 {
   left: 0;
   right: 0;
   background-color: rgb(16, 15, 15);
-  padding: 8px calc(12px + env(safe-area-inset-right, 0px))
+  padding: 8px env(safe-area-inset-right, 0px)
     calc(8px + env(safe-area-inset-bottom, 0px))
-    calc(12px + env(safe-area-inset-left, 0px));
+    env(safe-area-inset-left, 0px);
   z-index: 10;
   display: none;
 }
@@ -232,12 +247,15 @@ body.ui-hidden h3 {
 }
 
 .player-bar-inner {
-  max-width: 420px;
+  /* Match the centered content column used by .music-wrapper:
+     86% of the body content box (viewport minus the 8px body margins). */
+  width: calc((100% - 16px) * 0.86);
+  max-width: var(--page-max, 420px);
   margin: 0 auto;
-  /* YouTube-style control sizing: 48px touch targets with 24px icons,
-     shrinking on narrow screens so the row still fits. */
-  --ctrl-size: clamp(36px, 11vw, 48px);
-  --ctrl-icon: clamp(20px, 6vw, 24px);
+  /* YouTube-style control sizing: large touch targets with 24px icons,
+     shrinking on narrow screens so the row stays on one line. */
+  --ctrl-size: clamp(34px, 10.5vw, 48px);
+  --ctrl-icon: clamp(20px, 5.6vw, 24px);
 }
 
 .resize-handle {
@@ -259,36 +277,40 @@ body.ui-hidden h3 {
 .player-row {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   margin: 2px 0;
   font-size: small;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  /* Line the three-dot button's icon up with the track download buttons. */
+  padding-right: calc(28px - var(--ctrl-size) / 2);
 }
 
 .transport {
   display: flex;
   align-items: center;
   gap: 0px;
+  flex-shrink: 0;
 }
 
 .time-display {
-  font-size: 12px;
+  font-size: clamp(11px, 3vw, 12px);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
   color: rgb(160, 160, 160);
   white-space: nowrap;
   min-width: 0;
   margin: 0;
-  padding: 0 4px;
+  padding: 0 2px;
   height: var(--ctrl-size);
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .seek-bar {
   flex: 1;
-  min-width: 60px;
+  min-width: 20px;
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
@@ -642,7 +664,7 @@ body.ui-hidden h3 {
 
 .now-playing-label {
   position: fixed;
-  left: max(7%, calc(50% - 210px));
+  left: max(7%, calc(50% - var(--page-max, 420px) / 2));
   top: calc(100px + env(safe-area-inset-top, 0px));
   z-index: 1002;
   display: none;
