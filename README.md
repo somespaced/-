@@ -15,6 +15,8 @@ background). Color tokens live in `CSS/style.css` as CSS custom properties on
 and injects the toggle button at the top-right of the page header (or a fixed
 top-right one on pages without a header). The chosen theme is stored in `localStorage` under `somespace_theme`;
 without a saved choice the site follows `prefers-color-scheme` (dark fallback).
+Switching themes fades page colors over 450ms with the same ease-out curve as
+the music visualizer's palette fade (`SPEC_MORPH_MS` in `JS/music/visualizer.js`).
 
 ```js
 somespaceTheme.get();          // "dark" or "light"
@@ -90,8 +92,8 @@ and the email form matches the same column width.
 
 ### Cache busting
 
-`CACHE = 'somespace-v19'` in `sw.js` is the single source of truth. Every
-`?v=19` in the HTML and the precache list is kept in sync with it:
+`CACHE = 'somespace-v20'` in `sw.js` is the single source of truth. Every
+`?v=20` in the HTML and the precache list is kept in sync with it:
 
 ```sh
 python tools/site_version.py --bump    # bump sw.js, HTML and README together

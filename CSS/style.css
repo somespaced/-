@@ -93,6 +93,21 @@ html[data-theme="light"] {
   --glow: rgba(16, 15, 15, 0.2);
 }
 
+/* Ease page colors over the same 450ms as the music visualizer palette fade
+   (SPEC_MORPH_MS in JS/music/visualizer.js). The class is only present while
+   a theme switch is in flight so normal hover transitions stay quick. */
+html.theme-transition,
+html.theme-transition body,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 450ms cubic-bezier(0.33, 1, 0.68, 1),
+    color 450ms cubic-bezier(0.33, 1, 0.68, 1),
+    border-color 450ms cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 450ms cubic-bezier(0.33, 1, 0.68, 1) !important;
+}
+
 /* ===== Layout ===== */
 
 :root {

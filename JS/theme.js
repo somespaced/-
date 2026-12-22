@@ -11,7 +11,10 @@
 
   var STORAGE_KEY = 'somespace_theme';
   var THEME_COLOR = { dark: '#100F0F', light: '#FFFCF0' };
+  // Same duration as the visualizer palette fade (SPEC_MORPH_MS).
+  var TRANSITION_MS = 450;
   var root = document.documentElement;
+  var transitionTimer = null;
   var media = window.matchMedia
     ? window.matchMedia('(prefers-color-scheme: light)')
     : null;
@@ -63,8 +66,19 @@
     btn.title = label;
   }
 
+  function startTransition() {
+    if (!document.body) return;
+    root.classList.add('theme-transition');
+    if (transitionTimer) clearTimeout(transitionTimer);
+    transitionTimer = setTimeout(function () {
+      root.classList.remove('theme-transition');
+      transitionTimer = null;
+    }, TRANSITION_MS + 50);
+  }
+
   function apply(theme, persist) {
     var next = theme === 'light' ? 'light' : 'dark';
+    if (root.getAttribute('data-theme') !== next) startTransition();
     root.setAttribute('data-theme', next);
     updateMeta(next);
     if (persist) {
