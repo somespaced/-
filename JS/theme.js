@@ -3,8 +3,8 @@
  * Loads synchronously in <head> so data-theme is written to <html> before the
  * first paint. The visitor's choice is saved in localStorage; with no saved
  * choice the site follows the OS color-scheme preference (dark by default).
- * The toggle button is injected next to the "© somespace" wordmark (or fixed
- * top-right when a page has no wordmark).
+ * The toggle button is injected at the top-right of the page header, aligned
+ * with the header line (or fixed top-right when a page has no header).
  */
 (function () {
   'use strict';
@@ -87,14 +87,10 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'theme-toggle';
-    var wordmark = document.querySelector('header h1 .wordmark');
-    var header = document.querySelector('header');
-    if (wordmark && wordmark.parentNode) {
-      btn.classList.add('theme-toggle--inline');
-      wordmark.parentNode.appendChild(btn);
-    } else if (header) {
+    var spot = document.querySelector('header h1') || document.querySelector('header');
+    if (spot) {
       btn.classList.add('theme-toggle--corner');
-      header.appendChild(btn);
+      spot.appendChild(btn);
     } else if (document.body) {
       btn.classList.add('theme-toggle--floating');
       document.body.insertBefore(btn, document.body.firstChild);

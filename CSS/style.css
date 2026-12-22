@@ -163,6 +163,7 @@ header {
 }
 
 header h1 {
+  position: relative;
   text-align: left;
   font-size: medium;
   font-family: "Heavyass";
@@ -223,8 +224,8 @@ header h3 {
 
 .theme-toggle svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
 }
 
 .theme-toggle:active,
@@ -239,15 +240,11 @@ header h3 {
   outline-offset: 2px;
 }
 
-.theme-toggle--inline {
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
 .theme-toggle--corner {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  top: 50%;
   right: 0;
+  transform: translateY(-50%);
 }
 
 .theme-toggle--floating {

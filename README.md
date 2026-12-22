@@ -12,8 +12,8 @@ background). Color tokens live in `CSS/style.css` as CSS custom properties on
 
 `JS/theme.js` loads synchronously in `<head>` before `JS/palette.js`, writes
 `data-theme` to `<html>` before first paint, updates `<meta name="theme-color">`,
-and injects the toggle button next to the "© somespace" wordmark (or a fixed
-top-right one on pages without a wordmark). The chosen theme is stored in `localStorage` under `somespace_theme`;
+and injects the toggle button at the top-right of the page header (or a fixed
+top-right one on pages without a header). The chosen theme is stored in `localStorage` under `somespace_theme`;
 without a saved choice the site follows `prefers-color-scheme` (dark fallback).
 
 ```js
@@ -90,8 +90,8 @@ and the email form matches the same column width.
 
 ### Cache busting
 
-`CACHE = 'somespace-v15'` in `sw.js` is the single source of truth. Every
-`?v=15` in the HTML and the precache list is kept in sync with it:
+`CACHE = 'somespace-v17'` in `sw.js` is the single source of truth. Every
+`?v=17` in the HTML and the precache list is kept in sync with it:
 
 ```sh
 python tools/site_version.py --bump    # bump sw.js, HTML and README together
