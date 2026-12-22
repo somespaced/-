@@ -8,6 +8,7 @@
   <url><loc>https://somespaced.github.io/-/email</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://somespaced.github.io/-/subscribe</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://somespaced.github.io/-/rules</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://somespaced.github.io/-/20261222</loc><changefreq>never</changefreq><priority>0.4</priority></url>
   <url><loc>https://somespaced.github.io/-/20260221</loc><changefreq>never</changefreq><priority>0.4</priority></url>
   <url><loc>https://somespaced.github.io/-/20250524</loc><changefreq>never</changefreq><priority>0.4</priority></url>
 </urlset>
