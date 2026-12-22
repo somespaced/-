@@ -7,6 +7,7 @@
  *
  * Controls are page-local. The music page's palette button only changes that
  * page, and the about page's rainbow button only changes that page.
+ * Hex colors are nudged for contrast against the active light/dark theme.
  *
  * Adding a palette (site-wide registry):
  *   - Add an entry to PALETTES below, and add its name to ORDER if the music
@@ -86,17 +87,31 @@
     return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
   }
 
-  /* Keep dark hex entries legible on the dark header; leave other formats. */
+  function isLightTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light";
+  }
+
+  /* Keep hex entries legible against the current header background:
+     darken light colors on paper, lighten dark colors on black. */
   function visible(color) {
     if (!color || color.charAt(0) !== "#") return color;
     var c = hexToRgb(color);
     var brightness = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+    if (isLightTheme()) {
+      var max = 140;
+      if (brightness <= max) return color;
+      var f = (brightness - max) / brightness;
+      var r = Math.round(c.r * (1 - f));
+      var g = Math.round(c.g * (1 - f));
+      var b = Math.round(c.b * (1 - f));
+      return "rgb(" + r + ", " + g + ", " + b + ")";
+    }
     if (brightness >= 60) return color;
-    var f = (60 - brightness) / (255 - brightness);
-    var r = Math.round(c.r + (255 - c.r) * f);
-    var g = Math.round(c.g + (255 - c.g) * f);
-    var b = Math.round(c.b + (255 - c.b) * f);
-    return "rgb(" + r + ", " + g + ", " + b + ")";
+    var g2 = (60 - brightness) / (255 - brightness);
+    var r2 = Math.round(c.r + (255 - c.r) * g2);
+    var gr2 = Math.round(c.g + (255 - c.g) * g2);
+    var b2 = Math.round(c.b + (255 - c.b) * g2);
+    return "rgb(" + r2 + ", " + gr2 + ", " + b2 + ")";
   }
 
   /* The original reload behavior: one random color for the whole word. */
@@ -111,10 +126,11 @@
   function cyclingColors(count) {
     cycleStep = (cycleStep + 23) % 360;
     var spread = 360 / count;
+    var lightness = isLightTheme() ? 45 : 63;
     var list = [];
     for (var i = 0; i < count; i++) {
       var hue = (cycleStep + i * spread + Math.random() * 14) % 360;
-      list.push("hsl(" + Math.round(hue) + ", 85%, 63%)");
+      list.push("hsl(" + Math.round(hue) + ", 85%, " + lightness + "%)");
     }
     return list;
   }
@@ -257,6 +273,11 @@
       };
     }
   };
+
+  /* Re-apply colors so they stay legible after a light/dark switch. */
+  document.addEventListener("somespacethemachange", function () {
+    applyCurrent();
+  });
 
   /* Pause the cycle while the tab is hidden. */
   document.addEventListener("visibilitychange", function () {

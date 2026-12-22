@@ -1,5 +1,27 @@
 # Site Code
 
+## Themes (Flexoki)
+
+The site uses the [Flexoki](https://stephango.com/flexoki) palette in dark mode
+(very dark, `#100F0F` black background) and light mode (`#FFFCF0` paper
+background). Color tokens live in `CSS/style.css` as CSS custom properties on
+`:root` (dark) and `html[data-theme="light"]` (light). Use the tokens
+(`--bg`, `--bg-elevated`, `--bg-raised`, `--bg-hover`, `--text`,
+`--text-muted`, `--text-subtle`, `--text-faint`, `--border`, `--border-subtle`,
+`--accent`, `--danger`) instead of hard-coded colors.
+
+`JS/theme.js` loads synchronously in `<head>` before `JS/palette.js`, writes
+`data-theme` to `<html>` before first paint, updates `<meta name="theme-color">`,
+and injects the toggle button next to the "© somespace" wordmark (or a fixed
+top-right one on pages without a wordmark). The chosen theme is stored in `localStorage` under `somespace_theme`;
+without a saved choice the site follows `prefers-color-scheme` (dark fallback).
+
+```js
+somespaceTheme.get();          // "dark" or "light"
+somespaceTheme.set("light");   // set and persist
+somespaceTheme.toggle();       // switch and persist
+```
+
 ## Header "space" palette
 
 `JS/palette.js` colors the letters of the header word `space`. It loads
@@ -51,6 +73,7 @@ that page.
 - `CSS/style.css` — shared page layout, typography, header, buttons, lightbox.
 - `CSS/music.css` — music page layout and player styles.
 - `CSS/email-vendor.css` — MailerLite signup-form styles.
+- `JS/theme.js` — dark/light theme init, persistence, and toggle button.
 - `JS/palette.js` — palette registry and header word colors.
 - `JS/site.js` — footer year and service-worker registration.
 - `JS/lightbox.js` — shared image zoom overlay (`data-lightbox`).
@@ -67,8 +90,8 @@ and the email form matches the same column width.
 
 ### Cache busting
 
-`CACHE = 'somespace-v13'` in `sw.js` is the single source of truth. Every
-`?v=13` in the HTML and the precache list is kept in sync with it:
+`CACHE = 'somespace-v15'` in `sw.js` is the single source of truth. Every
+`?v=15` in the HTML and the precache list is kept in sync with it:
 
 ```sh
 python tools/site_version.py --bump    # bump sw.js, HTML and README together

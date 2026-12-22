@@ -4,13 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#100f0f" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Resources — somespace</title>
-    <link rel="stylesheet" href="CSS/style.css?v=13" type="text/css" />
-    <script src="JS/palette.js?v=13"></script>
-    <script src="JS/site.js?v=13" defer></script>
+    <link rel="stylesheet" href="CSS/style.css?v=15" type="text/css" />
+    <script src="JS/theme.js?v=15"></script>
+    <script src="JS/palette.js?v=15"></script>
+    <script src="JS/site.js?v=15" defer></script>
     <link
       rel="icon"
       type="image/x-icon"
@@ -21,14 +22,14 @@
         width: var(--page-width, 86%);
         max-width: var(--page-max, 420px);
         margin: 4px auto;
-        border: 1px solid rgb(150, 150, 150);
+        border: 1px solid var(--border);
         border-radius: 10px;
         overflow-x: auto;
         overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-x: contain;
         scrollbar-width: thin;
-        scrollbar-color: rgb(150, 150, 150) transparent;
+        scrollbar-color: var(--border) transparent;
       }
       table.res {
         width: 100%;
@@ -37,26 +38,26 @@
       }
       table.res th,
       table.res td {
-        border: 1px solid rgb(150, 150, 150);
+        border: 1px solid var(--border);
         padding: 4px 6px;
         vertical-align: top;
         text-align: left;
       }
       table.res th {
-        color: rgb(255, 252, 240);
+        color: var(--text);
         font-family: "Heavyass";
-        background-color: rgb(30, 30, 30);
+        background-color: var(--bg-elevated);
       }
       table.res td a {
-        color: rgb(180, 215, 255);
+        color: var(--accent);
         text-decoration: none;
         overflow-wrap: anywhere;
       }
       table.res tr.section td {
-        color: rgb(255, 252, 240);
+        color: var(--text);
         font-family: "Heavyass";
         font-size: 0.95em;
-        background-color: rgb(24, 24, 24);
+        background-color: var(--bg-elevated);
         text-align: left;
       }
       table.res .chk {
@@ -68,7 +69,7 @@
         max-width: var(--page-max, 420px);
         margin: 4px auto;
         font-size: x-small;
-        color: rgb(150, 150, 150);
+        color: var(--text-subtle);
         text-align: left;
       }
 
@@ -103,9 +104,9 @@
           gap: 0 6px;
           margin: 0 0 8px;
           padding: 10px 12px;
-          border: 1px solid rgb(150, 150, 150);
+          border: 1px solid var(--border);
           border-radius: 10px;
-          background-color: rgb(0, 0, 0);
+          background-color: var(--bg-elevated);
         }
         table.res tr.section {
           display: block;
@@ -143,16 +144,16 @@
           align-items: center;
           gap: 4px;
           padding: 3px 8px;
-          border: 1px solid rgb(70, 70, 70);
+          border: 1px solid var(--border-subtle);
           border-radius: 999px;
-          background-color: rgb(24, 24, 24);
-          color: rgb(206, 205, 195);
+          background-color: var(--bg-elevated);
+          color: var(--text-muted);
           font-size: x-small;
           line-height: 1;
           text-align: left;
         }
         table.res tr:not(.section) td.chk::before {
-          color: rgb(160, 160, 160);
+          color: var(--text-subtle);
         }
         table.res tr:not(.section) td.chk:nth-child(2)::before {
           content: "Free";
@@ -169,10 +170,10 @@
           flex: 1 0 100%;
           margin-top: 8px;
           padding-top: 8px;
-          border-top: 1px solid rgb(60, 60, 60);
+          border-top: 1px solid var(--border-subtle);
           font-size: small;
           line-height: 1.35;
-          color: rgb(206, 205, 195);
+          color: var(--text-muted);
         }
         .legend {
           font-size: small;
@@ -196,9 +197,8 @@
   </svg>
   <header>
     <h1>
-      <span id="span" style="color: rgb(255, 252, 240);">©
-        <a href="./" id="left" style="color: rgb(255, 252, 240); cursor: grab; text-decoration: none;">some</a><a href="./" id="right" style="cursor: grab; text-decoration: none;"><span>s</span><span>p</span><span>a</span><span>c</span><span>e</span> </a>
-      </span>
+      <a href="./" class="wordmark"><span id="span">©
+        <span id="left">some</span><span id="right"><span>s</span><span>p</span><span>a</span><span>c</span><span>e</span></span> </span></a>
     </h1>
     <br />
   </header>

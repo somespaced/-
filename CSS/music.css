@@ -82,9 +82,9 @@ body.ui-hidden h3 {
 .search-bar input {
   width: 100%;
   padding: 6px 10px;
-  background-color: rgb(16, 15, 15);
-  color: rgb(255, 252, 240);
-  border: 1px solid rgb(150, 150, 150);
+  background-color: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-family: Helvetica, sans-serif;
   font-size: small;
@@ -107,9 +107,9 @@ body.ui-hidden h3 {
 }
 
 .sort-btn {
-  background-color: rgb(16, 15, 15);
-  border: 1px solid rgb(150, 150, 150);
-  color: rgb(206, 205, 195);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   font-size: small;
   padding: 4px 10px;
   border-radius: 6px;
@@ -118,8 +118,8 @@ body.ui-hidden h3 {
 }
 
 .sort-btn.active {
-  color: rgb(255, 252, 240);
-  border-color: rgb(255, 252, 240);
+  color: var(--text);
+  border-color: var(--text);
 }
 
 .track {
@@ -127,11 +127,11 @@ body.ui-hidden h3 {
   justify-content: space-between;
   align-items: center;
   padding: 12px;
-  border: 2px solid rgb(150, 150, 150);
+  border: 2px solid var(--border);
   border-radius: 10px;
   box-sizing: border-box;
   cursor: pointer;
-  background-color: rgb(0, 0, 0);
+  background-color: var(--bg-elevated);
   transition: background-color 0.2s ease, border-color 0.2s ease;
   touch-action: manipulation;
   user-select: none;
@@ -139,19 +139,19 @@ body.ui-hidden h3 {
 }
 
 .track:active {
-  background-color: rgb(20, 20, 20);
+  background-color: var(--bg-raised);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .track:hover {
-    background-color: rgb(20, 20, 20);
+    background-color: var(--bg-raised);
   }
 }
 
 .track.active {
-  background-color: rgb(0, 0, 0);
-  border-color: rgb(255, 252, 240);
-  box-shadow: 0 0 0 2px rgb(255, 252, 240), 0 0 12px rgba(255, 252, 240, 0.35);
+  background-color: var(--bg-elevated);
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--text), 0 0 12px var(--glow);
 }
 
 .track-info {
@@ -165,17 +165,17 @@ body.ui-hidden h3 {
 
 .track-title {
   font-weight: bold;
-  color: rgb(150, 150, 150);
+  color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 
 .track.active .track-title {
-  color: rgb(255, 252, 240);
+  color: var(--text);
 }
 
 .track-meta {
   font-size: 0.8em;
-  color: rgb(160, 160, 160);
+  color: var(--text-subtle);
 }
 
 .track-actions {
@@ -193,7 +193,7 @@ body.ui-hidden h3 {
   box-shadow: none;
   -webkit-appearance: none;
   appearance: none;
-  color: rgb(255, 252, 240);
+  color: var(--text);
   font-size: 20px;
   padding: 0 4px;
   height: 28px;
@@ -216,15 +216,15 @@ body.ui-hidden h3 {
 
 .play-trigger:active,
 .action-btn:active {
-  background-color: rgb(255, 252, 240);
-  color: rgb(16, 15, 15);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .play-trigger:hover,
   .action-btn:hover {
-    background-color: rgb(255, 252, 240);
-    color: rgb(16, 15, 15);
+    background-color: var(--text);
+    color: var(--bg);
   }
 }
 
@@ -234,7 +234,7 @@ body.ui-hidden h3 {
   bottom: 0;
   left: 0;
   right: 0;
-  background-color: rgb(16, 15, 15);
+  background-color: var(--bg);
   padding: 8px env(safe-area-inset-right, 0px)
     calc(8px + env(safe-area-inset-bottom, 0px))
     env(safe-area-inset-left, 0px);
@@ -264,7 +264,7 @@ body.ui-hidden h3 {
 
 .now-playing {
   font-size: 0.85em;
-  color: rgb(255, 252, 240);
+  color: var(--text);
   font-weight: bold;
   margin-bottom: 2px;
   text-align: left;
@@ -296,7 +296,7 @@ body.ui-hidden h3 {
   font-size: clamp(11px, 3vw, 12px);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
-  color: rgb(160, 160, 160);
+  color: var(--text-subtle);
   white-space: nowrap;
   min-width: 0;
   margin: 0;
@@ -314,7 +314,7 @@ body.ui-hidden h3 {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  background: rgb(60, 60, 60);
+  background: var(--border-subtle);
   border-radius: 2px;
   outline: none;
   cursor: pointer;
@@ -326,7 +326,7 @@ body.ui-hidden h3 {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: rgb(255, 252, 240);
+  background: var(--text);
   cursor: pointer;
 }
 
@@ -334,7 +334,7 @@ body.ui-hidden h3 {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: rgb(255, 252, 240);
+  background: var(--text);
   border: none;
   cursor: pointer;
 }
@@ -345,7 +345,7 @@ body.ui-hidden h3 {
   box-shadow: none;
   -webkit-appearance: none;
   appearance: none;
-  color: rgb(255, 252, 240);
+  color: var(--text);
   font-size: var(--ctrl-icon);
   margin: 0;
   padding: 0 4px;
@@ -365,14 +365,14 @@ body.ui-hidden h3 {
 }
 
 .ctrl-btn:active {
-  background-color: rgb(255, 252, 240);
-  color: rgb(16, 15, 15);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ctrl-btn:hover {
-    background-color: rgb(255, 252, 240);
-    color: rgb(16, 15, 15);
+    background-color: var(--text);
+    color: var(--bg);
   }
 }
 
@@ -422,8 +422,8 @@ body.ui-hidden h3 {
   width: 34px;
   padding: 10px 0;
   box-sizing: border-box;
-  background-color: rgb(0, 0, 0);
-  border: 1px solid rgb(150, 150, 150);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
   border-radius: 8px;
   z-index: 5;
 }
@@ -442,7 +442,7 @@ body.ui-hidden h3 {
   margin: 0;
   width: 6px;
   height: 96px;
-  background: rgb(60, 60, 60);
+  background: var(--border-subtle);
   border-radius: 3px;
   outline: none;
   cursor: pointer;
@@ -454,7 +454,7 @@ body.ui-hidden h3 {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: rgb(255, 252, 240);
+  background: var(--text);
   cursor: pointer;
 }
 
@@ -462,7 +462,7 @@ body.ui-hidden h3 {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: rgb(255, 252, 240);
+  background: var(--text);
   border: none;
   cursor: pointer;
 }
@@ -498,7 +498,7 @@ body.ui-hidden h3 {
 .palette-swatch span {
   flex: 1;
   border-radius: 1px;
-  background-color: rgb(60, 60, 60);
+  background-color: var(--border-subtle);
 }
 
 .label-toggle-btn {
@@ -519,8 +519,8 @@ body.ui-hidden h3 {
   width: 64px;
   padding: 6px;
   box-sizing: border-box;
-  background-color: rgb(0, 0, 0);
-  border: 1px solid rgb(150, 150, 150);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
   border-radius: 8px;
   z-index: 6;
 }
@@ -543,8 +543,8 @@ body.ui-hidden h3 {
 }
 
 .extra-btn[aria-pressed="true"] {
-  background-color: rgb(255, 252, 240);
-  color: rgb(16, 15, 15);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 .extra-popup .palette-btn {
@@ -581,8 +581,8 @@ body.ui-hidden h3 {
 }
 
 .speed-control.open .speed-btn {
-  background-color: rgb(255, 252, 240);
-  color: rgb(16, 15, 15);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 .speed-popup {
@@ -593,8 +593,8 @@ body.ui-hidden h3 {
   min-width: 64px;
   padding: 4px;
   box-sizing: border-box;
-  background-color: rgb(0, 0, 0);
-  border: 1px solid rgb(150, 150, 150);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
   border-radius: 8px;
   z-index: 7;
 }
@@ -612,7 +612,7 @@ body.ui-hidden h3 {
   border: none;
   border-radius: 4px;
   background: none;
-  color: rgb(255, 252, 240);
+  color: var(--text);
   font-family: Helvetica, sans-serif;
   font-size: 12px;
   line-height: 1.2;
@@ -637,29 +637,29 @@ body.ui-hidden h3 {
 }
 
 .speed-option[aria-checked="true"]::before {
-  background: rgb(255, 252, 240);
+  background: var(--text);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .speed-option:hover {
     border: none;
-    background-color: rgb(255, 252, 240);
-    color: rgb(16, 15, 15);
+    background-color: var(--text);
+    color: var(--bg);
   }
 
   .speed-option[aria-checked="true"]:hover::before {
-    background: rgb(16, 15, 15);
+    background: var(--bg);
   }
 }
 
 .speed-option:focus-visible {
   border: none;
-  background-color: rgb(255, 252, 240);
-  color: rgb(16, 15, 15);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 .speed-option[aria-checked="true"]:focus-visible::before {
-  background: rgb(16, 15, 15);
+  background: var(--bg);
 }
 
 .now-playing-label {
@@ -671,10 +671,10 @@ body.ui-hidden h3 {
   align-items: center;
   gap: 8px;
   padding: 12px;
-  border: 2px solid rgb(255, 252, 240);
+  border: 2px solid var(--text);
   border-radius: 10px;
-  background-color: rgb(0, 0, 0);
-  color: rgb(255, 252, 240);
+  background-color: var(--bg-elevated);
+  color: var(--text);
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -695,7 +695,7 @@ body.ui-hidden.show-np .now-playing-label {
 
 .np-title {
   font-weight: bold;
-  color: rgb(255, 252, 240);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -704,7 +704,7 @@ body.ui-hidden.show-np .now-playing-label {
 
 .np-meta {
   font-size: 0.8em;
-  color: rgb(160, 160, 160);
+  color: var(--text-subtle);
 }
 
 .np-close,
@@ -714,7 +714,7 @@ body.ui-hidden.show-np .now-playing-label {
   background: none;
   border: none !important;
   box-shadow: none !important;
-  color: rgb(150, 150, 150);
+  color: var(--text-subtle);
   font-size: 18px;
   cursor: pointer;
   padding: 0 4px;
@@ -735,16 +735,16 @@ button.ctrl-btn:focus {
 button.ctrl-btn:active {
   border: none !important;
   box-shadow: none !important;
-  background-color: rgb(255, 252, 240);
-  color: rgb(16, 15, 15);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
   button.ctrl-btn:hover {
     border: none !important;
     box-shadow: none !important;
-    background-color: rgb(255, 252, 240);
-    color: rgb(16, 15, 15);
+    background-color: var(--text);
+    color: var(--bg);
   }
 }
 
@@ -752,14 +752,14 @@ button.sort-btn,
 button.sort-btn:hover,
 button.sort-btn:focus,
 button.sort-btn:active {
-  border: 1px solid rgb(150, 150, 150) !important;
+  border: 1px solid var(--border) !important;
   box-shadow: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   button.sort-btn:hover {
-    border-color: rgb(255, 252, 240) !important;
-    color: rgb(255, 252, 240);
-    background-color: rgb(16, 15, 15);
+    border-color: var(--text) !important;
+    color: var(--text);
+    background-color: var(--bg);
   }
 }
