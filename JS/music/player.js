@@ -379,7 +379,10 @@
   function updatePaletteButton() {
     if (!paletteBtn) return;
     const name = paletteOrder[paletteIndex];
-    const colors = palettes[name];
+    let colors = palettes[name];
+    if (document.documentElement.getAttribute('data-theme') === 'light') {
+      colors = colors.slice().reverse();
+    }
     paletteBtn.querySelectorAll('.palette-swatch span').forEach((bar, i) => {
       bar.style.backgroundColor = colors[i] || colors[colors.length - 1];
     });
@@ -411,6 +414,11 @@
       refreshAfterPaletteChange();
     });
   }
+
+  // Recolor the visualizer and swatch when the site switches dark/light.
+  document.addEventListener('somespacethemachange', function () {
+    refreshAfterPaletteChange();
+  });
 
   let uiMode = 0; // 0 = full ui, 1 = song label only, 2 = blank
   function toggleUI() {

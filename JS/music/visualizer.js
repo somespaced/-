@@ -43,12 +43,24 @@
 
     const paletteRgbCache = {};
 
+    function isLightTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'light';
+    }
+
+    /* Palettes are authored bright-on-dark; reverse them on the light paper
+       background so quiet frequencies stay faint and loud ones stay visible. */
+    function paletteKey(name) {
+      return name + (isLightTheme() ? ':light' : ':dark');
+    }
+
     /* Cached hex palettes as {r,g,b} stop arrays. */
     function paletteRgb(name) {
-      if (paletteRgbCache[name]) return paletteRgbCache[name];
-      const colors = paletteMap[name] || paletteMap[paletteOrder[0]] || [];
+      const key = paletteKey(name);
+      if (paletteRgbCache[key]) return paletteRgbCache[key];
+      let colors = paletteMap[name] || paletteMap[paletteOrder[0]] || [];
+      if (isLightTheme()) colors = colors.slice().reverse();
       const stops = colors.map(hexToRgb);
-      paletteRgbCache[name] = stops;
+      paletteRgbCache[key] = stops;
       return stops;
     }
 
@@ -80,7 +92,8 @@
     /* Palette -> intensity LUT used for both new columns and full recolors. */
     const specLutCache = new Map();
     function buildSpecLut(name) {
-      let lut = specLutCache.get(name);
+      const key = paletteKey(name);
+      let lut = specLutCache.get(key);
       if (!lut) {
         const stops = paletteRgb(name);
         lut = new Uint32Array(256);
@@ -88,10 +101,10 @@
           const norm = Math.sqrt(v / 255);
           lut[v] = (norm < 0.08) ? 0 : packRgba(sampleStops(stops, norm), 255);
         }
-        specLutCache.set(name, lut);
+        specLutCache.set(key, lut);
       }
       specLut = lut;
-      specLutName = name;
+      specLutName = key;
     }
 
     function rgbCss(c) {
@@ -277,7 +290,7 @@
       if (tw <= 0 || th <= 0) return;
 
       const name = getPaletteName();
-      if (specLutName !== name) {
+      if (specLutName !== paletteKey(name)) {
         buildSpecLut(name);
         // The palette may have changed while in waveform/off mode; recolor
         // the stored history so switching back doesn't show the old palette.
