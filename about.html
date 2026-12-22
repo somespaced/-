@@ -8,67 +8,94 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>About — somespace</title>
-    <link rel="stylesheet" href="CSS/style.css?v=12" type="text/css" />
-    <script src="JS/palette.js?v=12"></script>
-    <script src="JS/site.js?v=12" defer></script>
-    <script src="JS/lightbox.js?v=12" defer></script>
+    <link rel="stylesheet" href="CSS/style.css?v=13" type="text/css" />
+    <script src="JS/palette.js?v=13"></script>
+    <script src="JS/site.js?v=13" defer></script>
+    <script src="JS/lightbox.js?v=13" defer></script>
     <link
       rel="icon"
       type="image/x-icon"
       href="Media/Images/Square44x44Logo.targetsize-32.webp"
     />
     <style>
-      body.page h3 {
-        margin: 8px auto;
+      body.about-page {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
       }
 
-      body.page p {
+      body.about-page header h1 {
+        margin: 6px 0;
+      }
+
+      body.page.about-page > h3 {
+        margin: 0 auto 2px;
+      }
+
+      body.about-page p.about-intro {
         box-sizing: border-box;
-        margin: 12px auto;
+        width: var(--page-width, 86%);
+        max-width: var(--page-max, 420px);
+        margin: clamp(12px, 3dvh, 28px) auto 0;
         padding: 0;
-        line-height: 1.5;
-      }
-
-      body.page img {
-        display: block;
-        margin: 12px auto;
-        cursor: zoom-in;
-      }
-
-      body.page small {
-        display: block;
-        width: var(--page-width, 86%);
-        max-width: var(--page-max, 420px);
-        margin: 8px auto;
-        line-height: 1.5;
-      }
-
-      .copy-email-btn {
-        width: var(--page-width, 86%);
-        max-width: var(--page-max, 420px);
-        margin: 12px auto;
-        padding: 10px;
-        border: 4px solid rgb(206, 205, 195);
-        border-radius: 10px;
-        box-sizing: border-box;
-        text-align: center;
-        background-color: rgb(16, 15, 15);
         color: rgb(206, 205, 195);
-        font-size: medium;
-        font-family: "Helvetica", sans-serif;
-        cursor: pointer;
+        font-size: 1rem;
+        line-height: 1.55;
+        text-align: left;
       }
 
-      .copy-email-btn:active {
-        border-color: rgb(255, 252, 240);
+      .about-email {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: fit-content;
+        max-width: var(--page-width, 86%);
+        min-height: 56px;
+        margin: 0;
+        padding: 14px 20px;
+        border: 4px solid rgb(255, 252, 240);
+        border-radius: 12px;
+        background-color: rgb(34, 33, 33);
+        color: rgb(255, 252, 240);
+        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas,
+          "Liberation Mono", monospace;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .about-email-cmd {
+        font-size: clamp(0.66rem, 3.1vw, 0.9rem);
+        font-weight: 600;
+        letter-spacing: 0;
+        white-space: nowrap;
+        color: rgb(255, 252, 240);
+      }
+
+      .about-email-prompt {
+        color: rgb(180, 215, 255);
+      }
+
+      .about-email:active {
+        background-color: rgb(44, 43, 43);
         color: rgb(255, 252, 240);
       }
 
       @media (hover: hover) and (pointer: fine) {
-        .copy-email-btn:hover {
-          border-color: rgb(255, 252, 240);
+        .about-email:hover {
+          background-color: rgb(44, 43, 43);
           color: rgb(255, 252, 240);
         }
+      }
+
+      .about-email:focus-visible {
+        outline: 2px solid rgb(180, 215, 255);
+        outline-offset: 2px;
       }
 
       /* secret control: toggles random colors for the header word */
@@ -95,25 +122,131 @@
           opacity: 1;
         }
       }
+
+      body.about-page small {
+        display: block;
+        box-sizing: border-box;
+        width: var(--page-width, 86%);
+        max-width: var(--page-max, 420px);
+        margin: 0 auto;
+        font-size: 0.72rem;
+        line-height: 1.35;
+        color: rgb(160, 160, 160);
+        text-align: center;
+      }
+
+      body.about-page footer {
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: auto;
+        padding: clamp(12px, 3.5dvh, 28px) 0 calc(8px + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+      }
+
+      /* Image, mailto button, and the FAQ note stay grouped together;
+         the external links sit near the bottom with the secret button.
+         The group gets only a modest offset below the intro so the
+         button lands a little above center, and the links' auto top
+         margin absorbs the rest, pinning them to the bottom. */
+      .about-contact {
+        margin-top: clamp(14px, 3.5dvh, 28px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(10px, 2.8dvh, 18px);
+        width: 100%;
+      }
+
+      .about-bottom-links {
+        margin-top: auto;
+        padding-top: clamp(10px, 3dvh, 20px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+      }
+
+      body.page footer .about-creature {
+        display: block;
+        width: clamp(112px, 32vw, 150px);
+        max-width: none;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        margin: 0;
+        border-radius: 10px;
+        cursor: zoom-in;
+      }
+
+      body.about-page .secret-color-btn {
+        margin: 0 auto 2px;
+      }
+
+      @media (min-width: 720px) {
+        body.about-page p.about-intro {
+          font-size: 1.12rem;
+          line-height: 1.6;
+        }
+
+        body.page footer .about-creature {
+          width: clamp(150px, 24vw, 190px);
+        }
+      }
+
+      @media (max-width: 340px) {
+        body.about-page p.about-intro {
+          font-size: 0.94rem;
+          line-height: 1.5;
+        }
+
+        .about-email {
+          min-height: 54px;
+          padding: 12px 14px;
+        }
+
+        body.page footer .about-creature {
+          width: 104px;
+        }
+      }
+
+      /* Short screens (e.g. phones in landscape): tighten so it still fits. */
+      @media (max-height: 500px) {
+        body.about-page p.about-intro {
+          margin-top: 8px;
+          font-size: 0.88rem;
+          line-height: 1.45;
+        }
+
+        .about-email {
+          min-height: 50px;
+          padding: 10px 18px;
+        }
+
+        body.page footer .about-creature {
+          width: 88px;
+        }
+
+        body.about-page footer {
+          max-height: none;
+          padding-top: 10px;
+        }
+      }
     </style>
   </head>
-<body class="page" data-lightbox>
+<body class="page about-page" data-lightbox>
   <!-- Tabler icon sprite (filled) -->
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <symbol id="ti-help" viewBox="0 0 24 24">
       <path d="M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 13a1 1 0 0 0 -.993 .883l-.007 .117l.007 .127a1 1 0 0 0 1.986 0l.007 -.117l-.007 -.127a1 1 0 0 0 -.993 -.883zm1.368 -6.673a2.98 2.98 0 0 0 -3.631 .728a1 1 0 0 0 1.44 1.383l.171 -.18a.98 .98 0 0 1 1.11 -.15a1 1 0 0 1 -.34 1.886l-.232 .012a1 1 0 0 0 .111 1.994a3 3 0 0 0 1.371 -5.673z"/>
     </symbol>
-    <symbol id="ti-mail" viewBox="0 0 24 24">
-      <path d="M22 7.535v9.465a3 3 0 0 1 -2.824 2.995l-.176 .005h-14a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-9.465l9.445 6.297l.116 .066a1 1 0 0 0 .878 0l.116 -.066l9.445 -6.297z"/>
-      <path d="M19 4c1.08 0 2.027 .57 2.555 1.427l-9.555 6.37l-9.555 -6.37a2.999 2.999 0 0 1 2.354 -1.42l.201 -.007h14z"/>
-    </symbol>
     <symbol id="ti-link" viewBox="0 0 24 24">
       <path d="M15.707 8.293a1 1 0 0 1 0 1.414l-6 6a1 1 0 1 1 -1.414 -1.414l6 -6a1 1 0 0 1 1.414 0"/>
       <path d="M19.242 4.757c2.343 2.344 2.342 6.143 -.052 8.534l-.534 .464a1 1 0 1 1 -1.312 -1.51l.483 -.416a4 4 0 0 0 0 -5.657c-1.562 -1.563 -4.095 -1.563 -5.607 -.054l-.463 .536a1 1 0 1 1 -1.514 -1.308l.513 -.59a6 6 0 0 1 8.486 .001"/>
       <path d="M6.75 10.338a1 1 0 0 1 -.088 1.411l-.483 .425a3.97 3.97 0 0 0 0 5.649a4.064 4.064 0 0 0 5.678 .038l.34 -.458a1 1 0 1 1 1.606 1.194l-.397 .534l-.1 .114a6.07 6.07 0 0 1 -8.533 0a5.97 5.97 0 0 1 -1.773 -4.247c0 -1.595 .638 -3.124 1.814 -4.284l.524 -.463a1 1 0 0 1 1.411 .087"/>
-    </symbol>
-    <symbol id="ti-clipboard" viewBox="0 0 24 24">
-      <path d="M17.997 4.17a3 3 0 0 1 2.003 2.83v12a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 2.003 -2.83a4 4 0 0 0 3.997 3.83h4a4 4 0 0 0 3.98 -3.597zm-3.704 7.123l-3.293 3.292l-1.293 -1.292a1 1 0 1 0 -1.414 1.414l2 2a1 1 0 0 0 1.414 0l4 -4a1 1 0 0 0 -1.414 -1.414m-.293 -9.293a2 2 0 1 1 0 4h-4a2 2 0 1 1 0 -4z"/>
     </symbol>
   </svg>
 <header><h1><span id="span" style="color: rgb(255, 252, 240);">©
@@ -122,31 +255,35 @@
     </header>
 
   <h3><svg class="icon heading-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-help"></use></svg> About</h3>
-  <img src="Media/Images/flashed circuit.webp" alt="HTML5 Icon" loading="eager" fetchpriority="high" decoding="async" >
-  <p>
-    somespace is the main alias. (Michael, he/him)
-    <br /><br />
-    Creating music and art, gradually shifting more of focus
-    toward sharing both.
+  <p class="about-intro">
+    somespace is the main alias. (Michael, he/him)<br />
+    Creating music and artwork, sharing both. Based in Massachusetts, United States.
+    Resources used for creation are on the <a href="./resources">Resources page</a>.
   </p>
-  <button id="copyEmailBtn" class="copy-email-btn" type="button">
-    <strong>Email <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-mail"></use></svg>:</strong> somespacecontact [@] gmail [dot] com
-  </button>
-  <small>Please review the <a href="./faq">FAQ</a> before emailing.</small>
-  <small>
-    <strong>External Links <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-link"></use></svg>:</strong>
-    <!-- <a href="http://twitch.tv/somespace_">Twitch</a> -
-    <a href="http://youtube.com/c/somespace">Youtube</a>
-    <a href="https://bsky.app/profile/somespace.us">Bluesky</a>
-
-    <a href="https://soundcloud.com/somespaced">SoundCloud</a> - -->
-
-    <a href="http://instagram.com/somespaced">Instagram</a> -
-    <a href="https://somespace.bandcamp.com">Bandcamp</a> -
-    <a href="http://youtube.com/c/somespace">Youtube</a>
-  </small>
 <footer>
-  <button
+  <div class="about-contact">
+    <img
+      class="about-creature"
+      src="Media/Images/about-creature.webp"
+      alt="Green fuzzy character illustration with orange arms and legs"
+      width="370"
+      height="370"
+      loading="lazy"
+      decoding="async"
+    />
+    <a class="about-email" href="mailto:somespacecontact@gmail.com" aria-label="Email somespacecontact@gmail.com">
+      <span class="about-email-cmd"><span class="about-email-prompt" aria-hidden="true">&gt;</span> mailto:somespacecontact@gmail.com</span>
+    </a>
+    <small>Please review the <a href="./faq">FAQ</a> before emailing.</small>
+  </div>
+  <div class="about-bottom-links">
+    <small>
+      <strong>External links <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-link"></use></svg>:</strong>
+      <a href="http://instagram.com/somespaced">Instagram</a> -
+      <a href="https://somespace.bandcamp.com">Bandcamp</a> -
+      <a href="http://youtube.com/c/somespace">Youtube</a>
+    </small>
+    <button
     id="spaceCycleBtn"
     class="secret-color-btn"
     type="button"
@@ -155,35 +292,10 @@
     title="rainbow off"
     style="display: none"
   >◍</button>
+  </div>
 </footer>
 <script>
 (function() {
-  // copy email to clipboard
-  const btn = document.getElementById('copyEmailBtn');
-  if (btn) {
-    btn.addEventListener('click', async () => {
-      const email = 'somespacecontact@gmail.com';
-      try {
-        await navigator.clipboard.writeText(email);
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = email;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      const original = btn.innerHTML;
-      btn.innerHTML = '<svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-clipboard"></use></svg>';
-      btn.disabled = true;
-      clearTimeout(btn._t);
-      btn._t = setTimeout(() => {
-        btn.innerHTML = original;
-        btn.disabled = false;
-      }, 1250);
-    });
-  }
-
   // secret: random color cycling for the header "space" word
   const cycleBtn = document.getElementById('spaceCycleBtn');
   const spacePalette = window.somespacePalette;
