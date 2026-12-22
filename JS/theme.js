@@ -17,13 +17,13 @@
     : null;
 
   var SUN_ICON =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+    '<svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<circle cx="12" cy="12" r="4"/>' +
     '<path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>' +
     '</svg>';
   var MOON_ICON =
-    '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">' +
+    '<svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">' +
     '<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>' +
     '</svg>';
 
@@ -55,7 +55,9 @@
     var btn = document.querySelector('.theme-toggle');
     if (!btn) return;
     var next = theme === 'dark' ? 'light' : 'dark';
-    btn.innerHTML = next === 'light' ? SUN_ICON : MOON_ICON;
+    // Swap via a data attribute instead of replacing the SVG, so the clicked
+    // icon stays in the DOM and click targets keep their button ancestor.
+    btn.setAttribute('data-next', next);
     var label = 'Switch to ' + next + ' mode';
     btn.setAttribute('aria-label', label);
     btn.title = label;
@@ -87,6 +89,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'theme-toggle';
+    btn.innerHTML = SUN_ICON + MOON_ICON;
     var spot = document.querySelector('header h1') || document.querySelector('header');
     if (spot) {
       btn.classList.add('theme-toggle--corner');

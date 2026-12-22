@@ -228,6 +228,15 @@ header h3 {
   height: 15px;
 }
 
+.theme-toggle .theme-icon {
+  display: none;
+}
+
+.theme-toggle[data-next="light"] .theme-icon-sun,
+.theme-toggle[data-next="dark"] .theme-icon-moon {
+  display: block;
+}
+
 .theme-toggle:active,
 .theme-toggle:hover {
   border: 0;
