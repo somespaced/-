@@ -549,19 +549,12 @@
     });
   }
 
-  // click on empty (non-interactive) areas toggles the visualizer
+  // click on empty (non-interactive) areas only closes open popups
   document.addEventListener('click', (e) => {
     if (e.target.closest('button, a, input, select, .track, .player-bar-inner, .more-wrap, .now-playing-label')) return;
     // close extra popup when clicking outside
     if (moreWrap) moreWrap.classList.remove('open');
     if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
-    cycleVisualizer();
-  });
-
-  // keep canvas click working too
-  visualizer.addEventListener('click', (e) => {
-    e.stopPropagation();
-    cycleVisualizer();
   });
 
   // close popup when clicking outside volume/more

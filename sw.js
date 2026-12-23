@@ -1,14 +1,14 @@
-const CACHE = 'somespace-v21';
+const CACHE = 'somespace-v22';
 const ASSETS = [
   '/',
-  '/CSS/style.css?v=21',
-  '/CSS/music.css?v=21',
-  '/JS/theme.js?v=21',
-  '/JS/palette.js?v=21',
-  '/JS/site.js?v=21',
-  '/JS/lightbox.js?v=21',
-  '/JS/music/visualizer.js?v=21',
-  '/JS/music/player.js?v=21',
+  '/CSS/style.css?v=22',
+  '/CSS/music.css?v=22',
+  '/JS/theme.js?v=22',
+  '/JS/palette.js?v=22',
+  '/JS/site.js?v=22',
+  '/JS/lightbox.js?v=22',
+  '/JS/music/visualizer.js?v=22',
+  '/JS/music/player.js?v=22',
   '/manifest.json',
   '/Fonts/Heavitas.woff2',
   '/Media/Images/Square44x44Logo.targetsize-32.webp'
