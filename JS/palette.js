@@ -40,9 +40,10 @@
     viridis: ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"],
     inferno: ["#000004", "#57106e", "#bc3754", "#f98e09", "#fcffa4"],
     plasma: ["#0d0887", "#7e03a8", "#cc4778", "#f89540", "#f0f921"],
-    cividis: ["#002051", "#3c4d6e", "#7f7c75", "#bbaf71", "#fdea45"]
+    cividis: ["#002051", "#3c4d6e", "#7f7c75", "#bbaf71", "#fdea45"],
+    flexoki: ["#641f46", "#9d4310", "#ad8301", "#879a39", "#a2dece"]
   };
-  var ORDER = ["grayscale", "frequencies", "viridis", "inferno"];
+  var ORDER = ["grayscale", "frequencies", "viridis", "inferno", "flexoki"];
 
   var mode = "load";                 // "load" | "fixed" | "cycle"
   var selectedName = DEFAULT_PALETTE;
