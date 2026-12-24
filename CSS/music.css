@@ -215,6 +215,10 @@ h3,
   vertical-align: 0;
 }
 
+.cart-btn {
+  display: none;
+}
+
 .play-trigger:active,
 .action-btn:active {
   background-color: var(--music-active-bg);

@@ -14,8 +14,14 @@
     { title: 'misaligned', meta: '20250605', file: 'misaligned.mp3' }
   ];
 
+  // External store URL applied to each track's cart button; a track's own
+  // optional `cart` field overrides it. Empty keeps the carts as placeholders.
+  const CART_URL = '';
+
   const ICONS = {
     play: '<svg class="icon"><use href="#ti-play"></use></svg>',
+    pause: '<svg class="icon"><use href="#ti-pause"></use></svg>',
+    cart: '<svg class="icon"><use href="#ti-cart"></use></svg>',
     download: '<svg class="icon"><use href="#ti-download"></use></svg>'
   };
 
@@ -42,6 +48,19 @@
     play.setAttribute('aria-label', 'Play ' + data.title);
     play.innerHTML = ICONS.play;
 
+    const cartUrl = data.cart || CART_URL;
+    const cart = document.createElement('a');
+    cart.className = 'action-btn cart-btn';
+    cart.href = cartUrl || '#';
+    cart.setAttribute('aria-label', 'Shopping cart for ' + data.title);
+    cart.innerHTML = ICONS.cart;
+    if (cartUrl) {
+      cart.target = '_blank';
+      cart.rel = 'noopener noreferrer';
+    } else {
+      cart.setAttribute('aria-disabled', 'true');
+    }
+
     const download = document.createElement('a');
     download.className = 'action-btn';
     download.href = src;
@@ -49,9 +68,9 @@
     download.setAttribute('aria-label', 'Download ' + data.title);
     download.innerHTML = ICONS.download;
 
-    actions.append(play, download);
+    actions.append(play, cart, download);
     el.append(info, actions);
-    return el;
+    return { el: el, playBtn: play };
   }
 
   function create(options) {
@@ -63,9 +82,15 @@
 
     const tracks = TRACK_DATA.map(function (data) {
       const src = 'Media/Audio/' + data.file;
-      const el = buildTrackEl(data, src);
-      listEl.appendChild(el);
-      return { title: data.title, meta: data.meta, src: src, el: el };
+      const built = buildTrackEl(data, src);
+      listEl.appendChild(built.el);
+      return {
+        title: data.title,
+        meta: data.meta,
+        src: src,
+        el: built.el,
+        playBtn: built.playBtn
+      };
     });
     const byEl = new Map(tracks.map(function (track) { return [track.el, track]; }));
 
@@ -81,6 +106,11 @@
       const track = byEl.get(el);
       if (!track) return;
       if (target.closest('.track-actions')) {
+        const cart = target.closest('.cart-btn');
+        if (cart) {
+          if (cart.getAttribute('aria-disabled') === 'true') e.preventDefault();
+          return;
+        }
         if (target.closest('.play-trigger')) onPlay(track);
         return;
       }
@@ -140,6 +170,15 @@
       setActive: function (track) {
         tracks.forEach(function (item) {
           item.el.classList.toggle('active', item === track);
+        });
+      },
+      setPlaying: function (track, playing) {
+        tracks.forEach(function (item) {
+          const active = playing && item === track;
+          const use = item.playBtn.querySelector('use');
+          if (use) use.setAttribute('href', active ? '#ti-pause' : '#ti-play');
+          item.playBtn.setAttribute('aria-label',
+            (active ? 'Pause ' : 'Play ') + item.title);
         });
       }
     };

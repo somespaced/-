@@ -174,8 +174,10 @@ the about page footer toggles random color cycling for that page.
 
 ## Music page
 
-Tracks are defined in `JS/music/track-list.js` (`title`, `meta`, `file`) and
-rendered into `#trackList`. The visualizer/audio graph lives in
+Tracks are defined in `JS/music/track-list.js` (`title`, `meta`, `file`, and an
+optional `cart` URL) and rendered into `#trackList`. Each track has play/pause,
+shopping cart, and download controls; `CART_URL` supplies the default external
+cart link for every track. The visualizer/audio graph lives in
 `JS/music/visualizer.js` and `JS/music/audio-engine.js`; playback gain
 normalization is cached in a single `somespace_gain_cache` localStorage entry.
 
@@ -194,8 +196,8 @@ and the email form matches the same column width.
 
 ## Cache busting
 
-`CACHE = 'somespace-v31'` in `sw.js` is the single source of truth. Every local
-asset `?v=31` query string in the HTML, the service worker precache list, and
+`CACHE = 'somespace-v33'` in `sw.js` is the single source of truth. Every local
+asset `?v=33` query string in the HTML, the service worker precache list, and
 this README is kept in sync with it. External URLs are left untouched:
 
 ```sh

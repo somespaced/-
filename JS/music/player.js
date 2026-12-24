@@ -45,6 +45,7 @@
   let currentTrack = null;
   let playbackSpeed = 1;
   let controls = null;
+  let trackList = null;
 
   const UI_MODES = ['full', 'label', 'blank'];
 
@@ -59,7 +60,7 @@
 
   function play() {
     if (!currentTrack) {
-      const first = trackList.order()[0];
+      const first = trackList ? trackList.order()[0] : null;
       if (first) playTrack(first);
       return;
     }
@@ -70,9 +71,21 @@
     if (!player.paused) player.pause();
   }
 
+  function syncTrackButtons() {
+    if (trackList) trackList.setPlaying(currentTrack, !player.paused);
+  }
+
+  function activateTrack(track) {
+    if (track === currentTrack) {
+      togglePlayback();
+      return;
+    }
+    playTrack(track);
+  }
+
   function togglePlayback() {
     if (!currentTrack) {
-      const first = trackList.order()[0];
+      const first = trackList ? trackList.order()[0] : null;
       if (first) playTrack(first);
       return;
     }
@@ -106,6 +119,7 @@
 
     npTitle.textContent = track.title;
     npMeta.textContent = track.meta || '';
+    syncTrackButtons();
   }
 
   function playTrack(track) {
@@ -118,6 +132,7 @@
   }
 
   function playNext() {
+    if (!trackList) return;
     const order = trackList.order();
     if (!order.length) return;
     const index = order.indexOf(currentTrack);
@@ -126,6 +141,7 @@
   }
 
   function playPrev() {
+    if (!trackList) return;
     const order = trackList.order();
     if (!order.length) return;
     const index = order.indexOf(currentTrack);
@@ -242,13 +258,18 @@
     trigger: speedBtn
   });
 
-  const trackList = window.somespaceTrackList.create({
+  trackList = window.somespaceTrackList.create({
     list: trackListEl,
     search: searchInput,
     sortDate: sortDateBtn,
     sortName: sortNameBtn,
-    onPlay: function (track) { playTrack(track); }
+    onPlay: function (track) { activateTrack(track); }
   });
+
+  player.addEventListener('play', syncTrackButtons);
+  player.addEventListener('pause', syncTrackButtons);
+  player.addEventListener('ended', syncTrackButtons);
+  syncTrackButtons();
 
   window.somespaceNowPlayingLabel.create({ label: npLabel });
 
