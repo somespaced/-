@@ -1,14 +1,4 @@
 /* FULL-PAGE VISUALIZER BACKGROUND */
-body.page {
-  /* Theme-aware translucent backings keep text readable without hiding the
-     visualizer completely. Stronger tint for dense menus and the player bar. */
-  --music-surface-bg: color-mix(in srgb, var(--bg) 62%, transparent);
-  --music-surface-hover-bg: color-mix(in srgb, var(--bg) 72%, transparent);
-  --music-popup-bg: color-mix(in srgb, var(--bg) 82%, transparent);
-  --music-hover-bg: color-mix(in srgb, var(--text) 10%, transparent);
-  --music-active-bg: color-mix(in srgb, var(--text) 18%, transparent);
-}
-
 .bg-visualizer {
   position: fixed;
   top: 0;
@@ -56,7 +46,7 @@ h3,
 .search-bar input {
   width: 100%;
   padding: 6px 10px;
-  background-color: var(--music-surface-bg);
+  background-color: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -81,7 +71,7 @@ h3,
 
 .sort-btn {
   margin: 0;
-  background-color: var(--music-surface-bg);
+  background-color: var(--bg);
   border: 1px solid var(--border);
   color: var(--text-muted);
   font-size: small;
@@ -90,11 +80,10 @@ h3,
   padding: 4px 10px;
   border-radius: 6px;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .sort-btn:active {
-  background-color: var(--music-surface-hover-bg);
   border-color: var(--text);
   color: var(--text);
 }
@@ -108,7 +97,7 @@ h3,
   .sort-btn:hover {
     border-color: var(--text);
     color: var(--text);
-    background-color: var(--music-surface-hover-bg);
+    background-color: var(--bg);
   }
 }
 
@@ -121,7 +110,7 @@ h3,
   border-radius: 10px;
   box-sizing: border-box;
   cursor: pointer;
-  background-color: var(--music-surface-bg);
+  background-color: var(--bg-elevated);
   transition: background-color 0.2s ease, border-color 0.2s ease;
   touch-action: manipulation;
   user-select: none;
@@ -133,17 +122,17 @@ h3,
 }
 
 .track:active {
-  background-color: var(--music-surface-hover-bg);
+  background-color: var(--bg-raised);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .track:hover {
-    background-color: var(--music-surface-hover-bg);
+    background-color: var(--bg-raised);
   }
 }
 
 .track.active {
-  background-color: var(--music-surface-hover-bg);
+  background-color: var(--bg-elevated);
   border-color: var(--text);
   box-shadow: 0 0 0 2px var(--text), 0 0 12px var(--glow);
 }
@@ -221,15 +210,15 @@ h3,
 
 .play-trigger:active,
 .action-btn:active {
-  background-color: var(--music-active-bg);
-  color: var(--text);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .play-trigger:hover,
   .action-btn:hover {
-    background-color: var(--music-hover-bg);
-    color: var(--text);
+    background-color: var(--text);
+    color: var(--bg);
   }
 }
 
@@ -239,7 +228,7 @@ h3,
   bottom: 0;
   left: 0;
   right: 0;
-  background-color: var(--music-surface-hover-bg);
+  background-color: var(--bg);
   padding: 8px env(safe-area-inset-right, 0px)
     calc(8px + env(safe-area-inset-bottom, 0px))
     env(safe-area-inset-left, 0px);
@@ -352,14 +341,14 @@ h3,
 }
 
 .ctrl-btn:active {
-  background-color: var(--music-active-bg);
-  color: var(--text);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ctrl-btn:hover {
-    background-color: var(--music-hover-bg);
-    color: var(--text);
+    background-color: var(--text);
+    color: var(--bg);
   }
 }
 
@@ -384,7 +373,7 @@ h3,
   width: 34px;
   padding: 10px 0;
   box-sizing: border-box;
-  background-color: var(--music-popup-bg);
+  background-color: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 8px;
   z-index: 5;
@@ -475,7 +464,7 @@ h3,
   width: 64px;
   padding: 6px;
   box-sizing: border-box;
-  background-color: var(--music-popup-bg);
+  background-color: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 8px;
   z-index: 6;
@@ -499,8 +488,8 @@ h3,
 }
 
 .extra-btn[aria-pressed="true"] {
-  background-color: var(--music-active-bg);
-  color: var(--text);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 .extra-popup .palette-btn {
@@ -537,8 +526,8 @@ h3,
 }
 
 .speed-control.open .speed-btn {
-  background-color: var(--music-active-bg);
-  color: var(--text);
+  background-color: var(--text);
+  color: var(--bg);
 }
 
 .speed-popup {
@@ -549,7 +538,7 @@ h3,
   min-width: 64px;
   padding: 4px;
   box-sizing: border-box;
-  background-color: var(--music-popup-bg);
+  background-color: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 8px;
   z-index: 7;
@@ -599,15 +588,23 @@ h3,
 @media (hover: hover) and (pointer: fine) {
   .speed-option:hover {
     border: none;
-    background-color: var(--music-active-bg);
-    color: var(--text);
+    background-color: var(--text);
+    color: var(--bg);
+  }
+
+  .speed-option[aria-checked="true"]:hover::before {
+    background: var(--bg);
   }
 }
 
 .speed-option:focus-visible {
   border: none;
-  background-color: var(--music-active-bg);
-  color: var(--text);
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.speed-option[aria-checked="true"]:focus-visible::before {
+  background: var(--bg);
 }
 
 .now-playing-label {
