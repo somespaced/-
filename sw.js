@@ -1,14 +1,22 @@
-const CACHE = 'somespace-v25';
+const CACHE = 'somespace-v29';
 const ASSETS = [
   '/',
-  '/CSS/style.css?v=25',
-  '/CSS/music.css?v=25',
-  '/JS/theme.js?v=25',
-  '/JS/palette.js?v=25',
-  '/JS/site.js?v=25',
-  '/JS/lightbox.js?v=25',
-  '/JS/music/visualizer.js?v=25',
-  '/JS/music/player.js?v=25',
+  '/CSS/style.css?v=29',
+  '/CSS/home.css?v=29',
+  '/CSS/music.css?v=29',
+  '/JS/theme.js?v=29',
+  '/JS/palette.js?v=29',
+  '/JS/site.js?v=29',
+  '/JS/lightbox.js?v=29',
+  '/JS/about.js?v=29',
+  '/JS/email.js?v=29',
+  '/JS/music/visualizer.js?v=29',
+  '/JS/music/audio-engine.js?v=29',
+  '/JS/music/track-list.js?v=29',
+  '/JS/music/popover.js?v=29',
+  '/JS/music/now-playing-label.js?v=29',
+  '/JS/music/player-controls.js?v=29',
+  '/JS/music/player.js?v=29',
   '/manifest.json',
   '/Fonts/Heavitas.woff2',
   '/favicon.ico',
@@ -19,18 +27,32 @@ const ASSETS = [
   '/Media/Images/creature-icon-512.png'
 ];
 
+function offlineResponse() {
+  return new Response('Offline', {
+    status: 503,
+    statusText: 'Offline',
+    headers: { 'Content-Type': 'text/plain' }
+  });
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
-  self.skipWaiting();
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(ASSETS))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    )
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 function putInCache(req, res) {
@@ -51,7 +73,12 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => putInCache(req, res))
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('/')))
+        .catch(() =>
+          caches
+            .match(req)
+            .then((cached) => cached || caches.match('/'))
+            .then((fallback) => fallback || offlineResponse())
+        )
     );
     return;
   }
@@ -59,10 +86,15 @@ self.addEventListener('fetch', (e) => {
   // Cache-first with background refresh for static assets.
   e.respondWith(
     caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req)
+      if (cached) {
+        fetch(req)
+          .then((res) => putInCache(req, res))
+          .catch(() => {});
+        return cached;
+      }
+      return fetch(req)
         .then((res) => putInCache(req, res))
-        .catch(() => cached);
-      return cached || fetchPromise;
+        .catch(() => offlineResponse());
     })
   );
 });

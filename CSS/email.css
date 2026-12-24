@@ -1,0 +1,83 @@
+/* Email list page and MailerLite form. */
+
+input[type="text"],input[type="email"],input[type="password"],textarea {
+    width: 200px;
+    margin: 4px;
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    box-sizing: border-box;
+    background-color: transparent;
+    color: var(--text);
+    font-family: Helvetica;
+}
+
+input[type="text"]:focus,input[type="email"]:focus,input[type="password"]:focus,textarea:focus {
+    margin: 4px;
+    border: 2px solid var(--text);
+    border-radius: 8px;
+    box-sizing: border-box;
+    background-color: transparent;
+    color: var(--text);
+    font-family: Helvetica;
+    transition-duration: 0.1s;
+  }
+
+/* MailerLite renders its inputs at 14px; iOS would zoom the page on focus. */
+@media (pointer: coarse) {
+  #mailerFormWrap #mlb2-26374268 input,
+  #mailerFormWrap #mlb2-26374268 textarea,
+  #mailerFormWrap #mlb2-26374268 select {
+    font-size: 16px !important;
+  }
+}
+
+/* Keep the spacing the old global button rule gave vendor submit buttons. */
+#mailerFormWrap .ml-form-embedSubmit button,
+#mailerFormWrap .ml-mobileButton-horizontal button {
+  margin: 4px;
+}
+
+/* Match the shared page column on wide screens (vendor caps at 420px). */
+#mailerFormWrap #mlb2-26374268.ml-form-embedContainer {
+  width: var(--page-width, 86%) !important;
+  max-width: var(--page-max, 420px);
+}
+#mailerFormWrap #mlb2-26374268.ml-form-embedContainer .ml-form-embedWrapper.embedForm {
+  max-width: var(--page-max, 420px);
+}
+
+/* Align the footer with the page column and match the Resources legend. */
+body.page footer {
+  width: var(--page-width, 86%);
+  max-width: var(--page-max, 420px);
+  margin: 16px auto 24px;
+  color: var(--text-muted);
+  font-family: "Helvetica", sans-serif;
+  font-size: x-small;
+  line-height: 1.4;
+  text-align: left;
+}
+@media (max-width: 719.98px) {
+  body.page footer {
+    font-size: small;
+  }
+}
+body.page footer p {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+
+/* The vendor CSS paints its buttons blue on hover. On touch that hover
+   sticks after the tap, so neutralize it where hover is unavailable. */
+@media (hover: none) {
+  #mlb2-26374268.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-horizontalRow button:hover {
+    background-color: var(--text-muted) !important;
+    border-color: var(--text-muted) !important;
+  }
+  #mlb2-26374268.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button:hover {
+    background-color: var(--text-muted) !important;
+  }
+}

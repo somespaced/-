@@ -1,19 +1,21 @@
 (function () {
   'use strict';
 
-  const SPEC_MORPH_MS = 450; // palette transition length
+  const VALID_MODES = ['spectrum', 'waveform', 'off'];
+
+  function readMorphMs() {
+    const value = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--morph-duration')
+    );
+    return value > 0 ? value : 450;
+  }
 
   function createVisualizer(options) {
     const canvas = options.canvas;
-    const palette = options.palette || {};
-    const paletteMap = palette.palettes || {};
-    const paletteOrder = palette.order || [];
-    const hexToRgb = palette.hexToRgb;
     const getPlaying = options.getPlaying || function () { return false; };
-    const getPaletteName = options.getPaletteName || function () { return ''; };
-
     const visCtx = canvas.getContext('2d');
     visCtx.imageSmoothingEnabled = false;
+    const morphMs = readMorphMs();
 
     let analyser = null;
     let lowAnalyser = null;
@@ -21,12 +23,23 @@
     let highAnalyser = null;
     let wafRaf = null;
 
-    let waveformMode = localStorage.getItem('wfMode') || 'spectrum';
+    let waveformMode = 'spectrum';
+    try {
+      const saved = localStorage.getItem('wfMode');
+      if (VALID_MODES.indexOf(saved) !== -1) waveformMode = saved;
+    } catch (e) { /* ignore */ }
+
+    let paletteStops = options.palette && options.palette.stops
+      ? options.palette.stops
+      : [{ r: 0, g: 0, b: 0 }];
+    let paletteLut = null;
+    let paletteDirty = true;
+
     let specHist = null;          // offscreen waterfall history, circular by column
     let specHistCtx = null;
     let specHead = 0;             // x of the oldest column == next write slot
     let specNorm = null;          // intensity byte per pixel; palette-independent
-    let specCol = null;           // 1xth ImageData for the newest column
+    let specCol = null;           // 1-column ImageData for the newest column
     let specCol32 = null;
     let specFreq = null;          // reused analyser frequency buffer
     let specB0 = null;            // precomputed mel -> bin tables (per row)
@@ -34,34 +47,14 @@
     let specFrac = null;
     let specRepaint = null;       // full-size scratch used only on palette swaps
     let specRepaint32 = null;
-    let specLut = null;           // 256-entry packed RGBA lookup for the active palette
-    let specLutName = null;
     let specFade = null;          // { canvas, start, shift } crossfade after a palette swap
     let fadeCanvas = null;
     let waveColors = null;        // current RGB stops used by waveform mode
     let waveMorph = null;         // { from, to, start } color ease for waveform mode
+    let waveData = null;          // reused time-domain buffers for the three bands
 
-    const paletteRgbCache = {};
-
-    function isLightTheme() {
-      return document.documentElement.getAttribute('data-theme') === 'light';
-    }
-
-    /* Palettes are authored bright-on-dark; reverse them on the light paper
-       background so quiet frequencies stay faint and loud ones stay visible. */
-    function paletteKey(name) {
-      return name + (isLightTheme() ? ':light' : ':dark');
-    }
-
-    /* Cached hex palettes as {r,g,b} stop arrays. */
-    function paletteRgb(name) {
-      const key = paletteKey(name);
-      if (paletteRgbCache[key]) return paletteRgbCache[key];
-      let colors = paletteMap[name] || paletteMap[paletteOrder[0]] || [];
-      if (isLightTheme()) colors = colors.slice().reverse();
-      const stops = colors.map(hexToRgb);
-      paletteRgbCache[key] = stops;
-      return stops;
+    function cloneStops(stops) {
+      return stops.map(function (c) { return { r: c.r, g: c.g, b: c.b }; });
     }
 
     function sampleStops(stops, t) {
@@ -90,21 +83,13 @@
     }
 
     /* Palette -> intensity LUT used for both new columns and full recolors. */
-    const specLutCache = new Map();
-    function buildSpecLut(name) {
-      const key = paletteKey(name);
-      let lut = specLutCache.get(key);
-      if (!lut) {
-        const stops = paletteRgb(name);
-        lut = new Uint32Array(256);
-        for (let v = 0; v < 256; v++) {
-          const norm = Math.sqrt(v / 255);
-          lut[v] = (norm < 0.08) ? 0 : packRgba(sampleStops(stops, norm), 255);
-        }
-        specLutCache.set(key, lut);
+    function buildSpecLut() {
+      const lut = new Uint32Array(256);
+      for (let v = 0; v < 256; v++) {
+        const norm = Math.sqrt(v / 255);
+        lut[v] = norm < 0.08 ? 0 : packRgba(sampleStops(paletteStops, norm), 255);
       }
-      specLut = lut;
-      specLutName = key;
+      paletteLut = lut;
     }
 
     function rgbCss(c) {
@@ -153,14 +138,14 @@
 
     /* Repaint the whole history from stored intensities (palette swap only). */
     function repaintSpecHist() {
-      if (!specHist || !specNorm || !specLut) return;
+      if (!specHist || !specNorm || !paletteLut) return;
       const tw = specHist.width;
       const th = specHist.height;
       if (!specRepaint || specRepaint.width !== tw || specRepaint.height !== th) {
         specRepaint = specHistCtx.createImageData(tw, th);
         specRepaint32 = new Uint32Array(specRepaint.data.buffer);
       }
-      const lut = specLut;
+      const lut = paletteLut;
       const out = specRepaint32;
       const norm = specNorm;
       for (let i = 0; i < norm.length; i++) {
@@ -190,15 +175,15 @@
       specFade = { canvas: fadeCanvas, start: performance.now(), shift: 0 };
     }
 
-    function startWaveMorph(name) {
-      const target = paletteRgb(name).map(c => ({ r: c.r, g: c.g, b: c.b }));
+    function startWaveMorph() {
+      const target = cloneStops(paletteStops);
       if (!waveColors) {
         waveColors = target;
         waveMorph = null;
         return;
       }
       waveMorph = {
-        from: waveColors.map(c => ({ r: c.r, g: c.g, b: c.b })),
+        from: cloneStops(waveColors),
         to: target,
         start: performance.now()
       };
@@ -206,7 +191,7 @@
 
     function updateWaveMorph() {
       if (!waveMorph || !waveColors) return;
-      const t = Math.min(1, (performance.now() - waveMorph.start) / SPEC_MORPH_MS);
+      const t = Math.min(1, (performance.now() - waveMorph.start) / morphMs);
       const e = 1 - Math.pow(1 - t, 3);
       for (let i = 0; i < waveColors.length; i++) {
         const a = waveMorph.from[i] || waveMorph.to[i] || waveColors[i];
@@ -259,6 +244,7 @@
     }
 
     function clear() {
+      stopLoop();
       const { tw, th } = sizeCanvas();
       visCtx.setTransform(1, 0, 0, 1, 0, 0);
       visCtx.clearRect(0, 0, tw, th);
@@ -268,12 +254,7 @@
 
     function renderVisualizer(advance) {
       if (waveformMode === 'off') {
-        stopLoop();
-        const { tw, th } = sizeCanvas();
-        visCtx.setTransform(1, 0, 0, 1, 0, 0);
-        visCtx.clearRect(0, 0, tw, th);
-        specFade = null;
-        waveMorph = null;
+        clear();
         return;
       }
       if (!analyser) return;
@@ -289,11 +270,9 @@
     function renderSpectrum(tw, th, advance) {
       if (tw <= 0 || th <= 0) return;
 
-      const name = getPaletteName();
-      if (specLutName !== paletteKey(name)) {
-        buildSpecLut(name);
-        // The palette may have changed while in waveform/off mode; recolor
-        // the stored history so switching back doesn't show the old palette.
+      if (paletteDirty) {
+        paletteDirty = false;
+        buildSpecLut();
         if (specHist && specNorm && specHist.width === tw && specHist.height === th) {
           repaintSpecHist();
         }
@@ -316,7 +295,7 @@
 
         const col = specCol;
         const col32 = specCol32;
-        const lut = specLut;
+        const lut = paletteLut;
         const norm = specNorm;
         for (let row = 0; row < th; row++) {
           const b0 = specB0[row];
@@ -357,7 +336,7 @@
     function renderSpectrumFade(advance) {
       if (!specFade) return;
       if (advance) specFade.shift += 1;
-      const t = Math.min(1, (performance.now() - specFade.start) / SPEC_MORPH_MS);
+      const t = Math.min(1, (performance.now() - specFade.start) / morphMs);
       if (t >= 1) {
         specFade = null;
         fadeCanvas = null;
@@ -372,24 +351,28 @@
     function renderWaveBands(dpr, w, h) {
       visCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       visCtx.clearRect(0, 0, w, h);
-      const name = getPaletteName();
-      if (!waveColors) {
-        waveColors = paletteRgb(name).map(c => ({ r: c.r, g: c.g, b: c.b }));
-      }
+      if (!waveColors) waveColors = cloneStops(paletteStops);
       updateWaveMorph();
       const pick = function (i) {
         return waveColors[Math.min(i, waveColors.length - 1)] || waveColors[0];
       };
       const bufferLength = analyser.fftSize;
+      if (!waveData || waveData[0].length !== bufferLength) {
+        waveData = [
+          new Uint8Array(bufferLength),
+          new Uint8Array(bufferLength),
+          new Uint8Array(bufferLength)
+        ];
+      }
       const bands = [
-        { analyser: lowAnalyser || analyser, color: rgbCss(pick(0)) },
-        { analyser: midAnalyser || analyser, color: rgbCss(pick(2)) },
-        { analyser: highAnalyser || analyser, color: rgbCss(pick(4)) }
+        { analyser: lowAnalyser || analyser, color: rgbCss(pick(0)), data: waveData[0] },
+        { analyser: midAnalyser || analyser, color: rgbCss(pick(2)), data: waveData[1] },
+        { analyser: highAnalyser || analyser, color: rgbCss(pick(4)), data: waveData[2] }
       ];
       const amp = h * 0.45;
       const baseY = h / 2;
       bands.forEach((band) => {
-        const data = new Uint8Array(bufferLength);
+        const data = band.data;
         band.analyser.getByteTimeDomainData(data);
         visCtx.lineWidth = 2;
         visCtx.strokeStyle = band.color;
@@ -408,12 +391,13 @@
     }
 
     function setMode(mode) {
+      if (VALID_MODES.indexOf(mode) === -1) mode = 'spectrum';
       waveformMode = mode;
       try { localStorage.setItem('wfMode', mode); } catch (e) { /* ignore */ }
       specFade = null;
       waveMorph = null;
       if (mode === 'waveform') {
-        waveColors = paletteRgb(getPaletteName()).map(c => ({ r: c.r, g: c.g, b: c.b }));
+        waveColors = cloneStops(paletteStops);
       }
       if (analyser) {
         renderVisualizer(false);
@@ -431,18 +415,18 @@
       return next;
     }
 
-    function setPalette(name) {
+    function setPalette(resolved) {
+      const stops = resolved && resolved.stops ? resolved.stops : [];
+      if (!stops.length) return;
+      paletteStops = stops;
+      paletteDirty = true;
       if (!analyser || waveformMode === 'off') return;
       if (waveformMode === 'spectrum') {
         // Snapshot the old look, then recolor the whole waterfall in one pass.
-        if (specHist && specNorm) {
-          beginPaletteFade();
-          buildSpecLut(name);
-          repaintSpecHist();
-        }
+        if (specHist && specNorm) beginPaletteFade();
       } else {
         // Waveform lines already redraw every frame; just ease their colors.
-        startWaveMorph(name);
+        startWaveMorph();
       }
       renderVisualizer(false);
       ensureLoop();

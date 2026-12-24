@@ -8,300 +8,21 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>About — somespace</title>
-    <link rel="stylesheet" href="CSS/style.css?v=25" type="text/css" />
-    <script src="JS/theme.js?v=25"></script>
-    <script src="JS/palette.js?v=25"></script>
-    <script src="JS/site.js?v=25" defer></script>
-    <script src="JS/lightbox.js?v=25" defer></script>
-    <link rel="icon" href="favicon.ico?v=25" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="Media/Images/favicon-32x32.png?v=25" />
-    <link rel="icon" type="image/png" sizes="16x16" href="Media/Images/favicon-16x16.png?v=25" />
-    <link rel="apple-touch-icon" sizes="180x180" href="Media/Images/apple-touch-icon.png?v=25" />
-    <style>
-      body.about-page {
-        min-height: 100vh;
-        min-height: 100dvh;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        box-sizing: border-box;
-      }
-
-      body.about-page header h1 {
-        margin: 6px 0;
-      }
-
-      body.page.about-page > h3 {
-        margin: 0 auto 2px;
-      }
-
-      /* Info table, styled like the resources table. */
-      .about-info-wrap {
-        box-sizing: border-box;
-        width: var(--page-width, 86%);
-        max-width: var(--page-max, 420px);
-        margin: clamp(10px, 2.5dvh, 24px) auto 0;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        overflow: hidden;
-      }
-
-      table.about-info {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.84rem;
-        line-height: 1.35;
-        text-align: left;
-        color: var(--text-muted);
-      }
-
-      table.about-info th,
-      table.about-info td {
-        border: 1px solid var(--border);
-        padding: 6px 10px;
-        vertical-align: top;
-      }
-
-      table.about-info tr.about-info-head td {
-        padding: 8px 10px;
-        color: var(--text);
-        font-family: "Heavyass";
-        font-size: 1rem;
-        background-color: var(--bg-elevated);
-      }
-
-      table.about-info tr.about-info-head .icon {
-        width: 1.3em;
-        height: 1.3em;
-        margin-right: 6px;
-        color: var(--accent);
-      }
-
-      .about-alias {
-        margin-left: 6px;
-        font-family: "Helvetica", sans-serif;
-        font-size: 0.8rem;
-        font-weight: normal;
-        color: var(--text-subtle);
-      }
-
-      table.about-info tr.about-info-role td {
-        color: var(--text);
-        font-weight: 600;
-      }
-
-      table.about-info th[scope="row"] {
-        width: 24%;
-        color: var(--text);
-        font-weight: 700;
-        background-color: var(--bg-elevated);
-        text-align: left;
-      }
-
-      .about-email {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        box-sizing: border-box;
-        width: fit-content;
-        max-width: var(--page-width, 86%);
-        min-height: 56px;
-        margin: 0;
-        padding: 14px 20px;
-        border: 4px solid var(--text);
-        border-radius: 12px;
-        background-color: var(--bg-raised);
-        color: var(--text);
-        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas,
-          "Liberation Mono", monospace;
-        line-height: 1.2;
-        text-align: center;
-        text-decoration: none;
-        transition: border-color 0.15s ease, background-color 0.15s ease;
-      }
-
-      .about-email-cmd {
-        font-size: clamp(0.66rem, 3.1vw, 0.9rem);
-        font-weight: 600;
-        letter-spacing: 0;
-        white-space: nowrap;
-        color: var(--text);
-      }
-
-      .about-email .icon {
-        width: 1.4em;
-        height: 1.4em;
-        flex: none;
-        color: var(--accent);
-      }
-
-      .about-email:active {
-        background-color: var(--bg-hover);
-        color: var(--text);
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .about-email:hover {
-          background-color: var(--bg-hover);
-          color: var(--text);
-        }
-      }
-
-      .about-email:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
-
-      /* secret control: toggles random colors for the header word */
-      .secret-color-btn {
-        display: inline-block;
-        margin: 8px auto;
-        padding: 2px 8px;
-        border: 0;
-        background: none;
-        color: var(--text-faint);
-        font-size: medium;
-        line-height: 1;
-        cursor: pointer;
-        opacity: 0.45;
-        transition: opacity 0.2s ease, color 0.2s ease;
-      }
-
-      .secret-color-btn:focus-visible {
-        opacity: 1;
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .secret-color-btn:hover {
-          opacity: 1;
-        }
-      }
-
-      body.about-page small {
-        display: block;
-        box-sizing: border-box;
-        width: var(--page-width, 86%);
-        max-width: var(--page-max, 420px);
-        margin: 0 auto;
-        font-size: 0.72rem;
-        line-height: 1.35;
-        color: var(--text-subtle);
-        text-align: center;
-      }
-
-      body.about-page footer {
-        flex: 1 1 auto;
-        box-sizing: border-box;
-        width: 100%;
-        margin-top: auto;
-        padding: 0 0 calc(8px + env(safe-area-inset-bottom, 0px));
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-start;
-      }
-
-      /* Mailto button above the image. The table-to-button margin and
-         the button-to-image gap use the same value so the spacing
-         around the button is even; the links' auto top margin absorbs
-         the spare space below the image, pinning them to the bottom. */
-      .about-contact {
-        margin-top: clamp(16px, 3.5dvh, 28px);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: clamp(16px, 3.5dvh, 28px);
-        width: 100%;
-      }
-
-      .about-bottom-links {
-        margin-top: auto;
-        padding-top: clamp(10px, 3dvh, 20px);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-      }
-
-      body.page footer .about-creature {
-        display: block;
-        width: var(--page-width, 86%);
-        max-width: var(--page-max, 420px);
-        height: auto;
-        aspect-ratio: 1 / 1;
-        margin: 0;
-        border-radius: 10px;
-        cursor: zoom-in;
-      }
-
-      body.about-page .secret-color-btn {
-        margin: 0 auto 2px;
-      }
-
-      @media (min-width: 720px) {
-        table.about-info {
-          font-size: 0.95rem;
-        }
-      }
-
-      @media (max-width: 340px) {
-        table.about-info {
-          font-size: 0.8rem;
-          line-height: 1.3;
-        }
-
-        table.about-info th,
-        table.about-info td {
-          padding: 5px 7px;
-        }
-
-        table.about-info th[scope="row"] {
-          width: 20%;
-        }
-
-        table.about-info tr.about-info-head td {
-          padding: 7px 8px;
-        }
-
-        .about-email {
-          min-height: 50px;
-          padding: 10px 12px;
-        }
-      }
-
-      /* Short screens (e.g. phones in landscape): tighten so it still fits. */
-      @media (max-height: 500px) {
-        .about-info-wrap {
-          margin-top: 8px;
-        }
-
-        table.about-info {
-          font-size: 0.82rem;
-          line-height: 1.35;
-        }
-
-        table.about-info th,
-        table.about-info td {
-          padding: 5px 8px;
-        }
-
-        .about-email {
-          min-height: 50px;
-          padding: 10px 18px;
-        }
-
-        body.about-page footer {
-          max-height: none;
-          padding-top: 0;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="CSS/style.css?v=29" type="text/css" />
+    <link rel="stylesheet" href="CSS/about.css?v=29" type="text/css" />
+    <script src="JS/theme.js?v=29"></script>
+    <script src="JS/palette.js?v=29"></script>
+    <script src="JS/site.js?v=29" defer></script>
+    <script src="JS/lightbox.js?v=29" defer></script>
+    <script src="JS/about.js?v=29" defer></script>
+    <link rel="icon" href="favicon.ico?v=29" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="Media/Images/favicon-32x32.png?v=29" />
+    <link rel="icon" type="image/png" sizes="16x16" href="Media/Images/favicon-16x16.png?v=29" />
+    <link rel="apple-touch-icon" sizes="180x180" href="Media/Images/apple-touch-icon.png?v=29" />
   </head>
 <body class="page about-page" data-lightbox>
   <!-- Tabler icon sprite (filled) -->
-  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <symbol id="ti-help" viewBox="0 0 24 24">
       <path d="M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 13a1 1 0 0 0 -.993 .883l-.007 .117l.007 .127a1 1 0 0 0 1.986 0l.007 -.117l-.007 -.127a1 1 0 0 0 -.993 -.883zm1.368 -6.673a2.98 2.98 0 0 0 -3.631 .728a1 1 0 0 0 1.44 1.383l.171 -.18a.98 .98 0 0 1 1.11 -.15a1 1 0 0 1 -.34 1.886l-.232 .012a1 1 0 0 0 .111 1.994a3 3 0 0 0 1.371 -5.673z"/>
     </symbol>
@@ -323,12 +44,12 @@
       </h1>
     </header>
 
-  <h3><svg class="icon heading-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-help"></use></svg> About</h3>
+  <h3><svg class="icon heading-icon" aria-hidden="true"><use href="#ti-help"></use></svg> About</h3>
   <div class="about-info-wrap">
     <table class="about-info">
       <tbody>
         <tr class="about-info-head">
-          <td colspan="2"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-user"></use></svg>Michael<span class="about-alias">somespace · he/him</span></td>
+          <td colspan="2"><svg class="icon" aria-hidden="true"><use href="#ti-user"></use></svg>Michael<span class="about-alias">somespace · he/him</span></td>
         </tr>
         <tr class="about-info-role">
           <td colspan="2">Recording Artist · Massachusetts, United States</td>
@@ -343,7 +64,7 @@
 <footer>
   <div class="about-contact">
     <a class="about-email" href="mailto:somespacecontact@gmail.com" aria-label="Email somespacecontact@gmail.com">
-      <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-mail"></use></svg>
+      <svg class="icon" aria-hidden="true"><use href="#ti-mail"></use></svg>
       <span class="about-email-cmd">mailto:somespacecontact@gmail.com</span>
     </a>
     <img
@@ -355,11 +76,10 @@
       loading="lazy"
       decoding="async"
     />
-    <!-- <small>Please review the <a href="./faq">FAQ</a> before emailing.</small> -->
   </div>
   <div class="about-bottom-links">
     <small>
-      <strong>External links <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="2" aria-hidden="true"><use href="#ti-link"></use></svg>:</strong>
+      <strong>External links <svg class="icon" aria-hidden="true"><use href="#ti-link"></use></svg>:</strong>
       <a href="http://instagram.com/somespaced">Instagram</a> -
       <a href="https://somespace.bandcamp.com">Bandcamp</a> -
       <a href="http://youtube.com/c/somespace">Youtube</a>
@@ -371,38 +91,10 @@
     aria-label="Toggle rainbow colors for the header"
     aria-pressed="false"
     title="rainbow off"
-    style="display: none"
+    hidden
   >◍</button>
   </div>
 </footer>
-<script>
-(function() {
-  // secret: random color cycling for the header "space" word
-  const cycleBtn = document.getElementById('spaceCycleBtn');
-  const spacePalette = window.somespacePalette;
-
-  const cycleColor = () => {
-    const light = document.documentElement.getAttribute('data-theme') === 'light';
-    return 'hsl(' + Math.floor(Math.random() * 360) + ', 85%, ' +
-      (light ? 45 : 63) + '%)';
-  };
-  const syncCycle = () => {
-    const cycling = spacePalette.mode() === 'cycle';
-    cycleBtn.setAttribute('aria-pressed', String(cycling));
-    cycleBtn.title = cycling ? 'rainbow on' : 'rainbow off';
-    cycleBtn.style.color = cycling ? cycleColor() : '';
-  };
-
-  cycleBtn.style.display = '';
-  syncCycle();
-  cycleBtn.addEventListener('click', () => {
-    spacePalette.toggleCycle();
-    syncCycle();
-  });
-  spacePalette.onChange(syncCycle);
-  document.addEventListener('somespacethemachange', syncCycle);
-})();
-</script>
 
 </body>
 </html>

@@ -2,7 +2,7 @@
   'use strict';
 
   const body = document.body;
-  if (!body.hasAttribute('data-lightbox')) return;
+  if (!body || !body.hasAttribute('data-lightbox')) return;
 
   const enhanced = body.hasAttribute('data-lightbox-enhanced');
   const imgs = Array.from(document.querySelectorAll('img'));
@@ -10,7 +10,14 @@
 
   const overlay = document.createElement('div');
   overlay.className = 'zoom-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Image viewer');
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.tabIndex = -1;
+
   const zoomed = document.createElement('img');
+  zoomed.alt = '';
   const counter = document.createElement('div');
   counter.className = 'zoom-counter';
   overlay.appendChild(zoomed);
@@ -18,26 +25,91 @@
   body.appendChild(overlay);
 
   let currentIndex = 0;
+  let lastFocused = null;
+  let backgroundState = [];
+  let isOpen = false;
   let wheelLock = false;
   let touchStartX = 0;
   let touchStartY = 0;
   let swiped = false;
 
-  function show(i) {
+  function setBackgroundInert(inert) {
+    if (inert) {
+      backgroundState = Array.from(body.children)
+        .filter((child) => child !== overlay)
+        .map((child) => ({ element: child, inert: child.inert }));
+      backgroundState.forEach((item) => {
+        item.element.inert = true;
+      });
+    } else {
+      backgroundState.forEach((item) => {
+        item.element.inert = item.inert;
+      });
+      backgroundState = [];
+    }
+  }
+
+  function show(i, opener) {
+    const opening = !isOpen;
+    if (opening) {
+      lastFocused = opener || (
+        document.activeElement && document.activeElement !== body
+          ? document.activeElement
+          : imgs[currentIndex]
+      );
+      isOpen = true;
+      setBackgroundInert(true);
+    }
+
     currentIndex = (i + imgs.length) % imgs.length;
-    zoomed.src = imgs[currentIndex].src;
+    const source = imgs[currentIndex];
+    const sourceAlt = source.alt || '';
+    zoomed.src = source.currentSrc || source.src;
+    zoomed.alt = sourceAlt;
+    overlay.setAttribute('aria-label', sourceAlt || 'Image viewer');
     if (enhanced) counter.textContent = (currentIndex + 1) + ' / ' + imgs.length;
     overlay.classList.add('active');
-    if (enhanced) body.classList.add('zoom-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    body.classList.add('zoom-open');
+
+    if (opening) {
+      try {
+        overlay.focus({ preventScroll: true });
+      } catch (e) {
+        overlay.focus();
+      }
+    }
   }
 
   function close() {
+    if (!isOpen) return;
+    isOpen = false;
     overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
     body.classList.remove('zoom-open');
+    setBackgroundInert(false);
+    const target = lastFocused;
+    lastFocused = null;
+    if (target && typeof target.focus === 'function') {
+      try {
+        target.focus({ preventScroll: true });
+      } catch (e) {
+        target.focus();
+      }
+    }
   }
 
   imgs.forEach((el, i) => {
-    el.addEventListener('click', () => show(i));
+    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.addEventListener('click', () => show(i, el));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        show(i, el);
+      }
+    });
   });
 
   // Clicking the image or the backdrop closes the overlay.
@@ -84,9 +156,14 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if (!overlay.classList.contains('active')) return;
+    if (!isOpen) return;
     if (e.key === 'Escape') {
+      e.preventDefault();
       close();
+    } else if (e.key === 'Tab') {
+      // The dialog owns the only focus target; keep focus inside the overlay.
+      e.preventDefault();
+      overlay.focus();
     } else if (enhanced && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) {
       e.preventDefault();
       show(currentIndex + 1);

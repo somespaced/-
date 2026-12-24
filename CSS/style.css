@@ -44,6 +44,11 @@ button,
   -webkit-touch-callout: none;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* iOS zooms the page on focus when an input is under 16px. */
 @media (pointer: coarse) {
   input,
@@ -57,6 +62,7 @@ button,
 
 :root {
   color-scheme: dark;
+  --morph-duration: 450ms;
 
   /* Flexoki dark: black, base-950..600, paper, blue */
   --bg: #100F0F;
@@ -93,19 +99,17 @@ html[data-theme="light"] {
   --glow: rgba(16, 15, 15, 0.2);
 }
 
-/* Ease page colors over the same 450ms as the music visualizer palette fade
-   (SPEC_MORPH_MS in JS/music/visualizer.js). The class is only present while
-   a theme switch is in flight so normal hover transitions stay quick. */
+/* Ease page colors over the shared morph duration used by the visualizer. */
 html.theme-transition,
 html.theme-transition body,
 html.theme-transition *,
 html.theme-transition *::before,
 html.theme-transition *::after {
   transition:
-    background-color 450ms cubic-bezier(0.33, 1, 0.68, 1),
-    color 450ms cubic-bezier(0.33, 1, 0.68, 1),
-    border-color 450ms cubic-bezier(0.33, 1, 0.68, 1),
-    box-shadow 450ms cubic-bezier(0.33, 1, 0.68, 1) !important;
+    background-color var(--morph-duration) cubic-bezier(0.33, 1, 0.68, 1),
+    color var(--morph-duration) cubic-bezier(0.33, 1, 0.68, 1),
+    border-color var(--morph-duration) cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow var(--morph-duration) cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 /* ===== Layout ===== */
@@ -198,7 +202,7 @@ header h1 a.wordmark {
 }
 
 header h1 a.wordmark:focus-visible {
-  outline: 2px solid var(--accent) !important;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -252,15 +256,22 @@ header h3 {
   display: block;
 }
 
-.theme-toggle:active,
-.theme-toggle:hover {
+.theme-toggle:active {
   border: 0;
   background-color: transparent;
   color: var(--text);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover {
+    border: 0;
+    background-color: transparent;
+    color: var(--text);
+  }
+}
+
 .theme-toggle:focus-visible {
-  outline: 2px solid var(--accent) !important;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -284,6 +295,10 @@ body img {
   border-radius: 10px;
 }
 
+body[data-lightbox] img {
+  cursor: zoom-in;
+}
+
 /* ===== Inline SVG Icons ===== */
 
 .svg-sprite {
@@ -299,6 +314,8 @@ body img {
   height: 1em;
   flex: none;
   vertical-align: -0.125em;
+  fill: currentColor;
+  stroke: none;
   pointer-events: none;
 }
 
@@ -328,11 +345,12 @@ a {
   color: var(--text);
 }
 
-/* ===== Global Button Style (Used Outside Music Player) ===== */
+/* ===== Button-style links (outside the music player) ===== */
 
-
-button {
+.link-btn {
+  display: inline-block;
   margin: 4px;
+  padding: 1px 6px;
   border: 4px solid var(--border);
   border-radius: 10px;
   box-sizing: border-box;
@@ -340,29 +358,30 @@ button {
   color: var(--text-subtle);
   font-size: medium;
   font-family: "Heavyass";
-  cursor: pointer;
-  text-align: center;
   line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
-  appearance: none;
-  -webkit-appearance: none;
 }
 
-/* Press feedback on the finger going down, not on release. */
-button:active {
+.link-btn:active {
   border-color: var(--text);
   color: var(--text);
 }
 
-/* Hover only where the pointer can actually hover (mouse/trackpad). */
 @media (hover: hover) and (pointer: fine) {
-  button:hover {
-    border: 4px solid var(--text);
+  .link-btn:hover {
+    border-color: var(--text);
     color: var(--text);
   }
 }
 
 /* ===== Shared page layout ===== */
+
+.text-center {
+  text-align: center;
+}
 
 body.page {
   background-color: var(--bg);
@@ -419,6 +438,10 @@ body.page footer {
 
 .zoom-overlay.active {
   display: flex;
+}
+
+.zoom-overlay:focus {
+  outline: none;
 }
 
 body.zoom-open {

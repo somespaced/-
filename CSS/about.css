@@ -1,0 +1,285 @@
+/* About page layout. */
+
+body.about-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+body.about-page header h1 {
+  margin: 6px 0;
+}
+
+body.page.about-page > h3 {
+  margin: 0 auto 2px;
+}
+
+/* Info table, styled like the resources table. */
+.about-info-wrap {
+  box-sizing: border-box;
+  width: var(--page-width, 86%);
+  max-width: var(--page-max, 420px);
+  margin: clamp(10px, 2.5dvh, 24px) auto 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+table.about-info {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--text-muted);
+}
+
+table.about-info th,
+table.about-info td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  vertical-align: top;
+}
+
+table.about-info tr.about-info-head td {
+  padding: 8px 10px;
+  color: var(--text);
+  font-family: "Heavyass";
+  font-size: 1rem;
+  background-color: var(--bg-elevated);
+}
+
+table.about-info tr.about-info-head .icon {
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 6px;
+  color: var(--accent);
+}
+
+.about-alias {
+  margin-left: 6px;
+  font-family: "Helvetica", sans-serif;
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: var(--text-subtle);
+}
+
+table.about-info tr.about-info-role td {
+  color: var(--text);
+  font-weight: 600;
+}
+
+table.about-info th[scope="row"] {
+  width: 24%;
+  color: var(--text);
+  font-weight: 700;
+  background-color: var(--bg-elevated);
+  text-align: left;
+}
+
+.about-email {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: var(--page-width, 86%);
+  min-height: 56px;
+  margin: 0;
+  padding: 14px 20px;
+  border: 4px solid var(--text);
+  border-radius: 12px;
+  background-color: var(--bg-raised);
+  color: var(--text);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.about-email-cmd {
+  font-size: clamp(0.66rem, 3.1vw, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.about-email .icon {
+  width: 1.4em;
+  height: 1.4em;
+  flex: none;
+  color: var(--accent);
+}
+
+.about-email:active {
+  background-color: var(--bg-hover);
+  color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-email:hover {
+    background-color: var(--bg-hover);
+    color: var(--text);
+  }
+}
+
+.about-email:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* secret control: toggles random colors for the header word */
+.secret-color-btn[hidden] {
+  display: none;
+}
+
+.secret-color-btn {
+  display: inline-block;
+  margin: 8px auto;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font-size: medium;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.secret-color-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .secret-color-btn:hover {
+    opacity: 1;
+  }
+}
+
+body.about-page small {
+  display: block;
+  box-sizing: border-box;
+  width: var(--page-width, 86%);
+  max-width: var(--page-max, 420px);
+  margin: 0 auto;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-subtle);
+  text-align: center;
+}
+
+body.about-page footer {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: auto;
+  padding: 0 0 calc(8px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Mailto button above the image. The table-to-button margin and
+   the button-to-image gap use the same value so the spacing
+   around the button is even; the links' auto top margin absorbs
+   the spare space below the image, pinning them to the bottom. */
+.about-contact {
+  margin-top: clamp(16px, 3.5dvh, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 3.5dvh, 28px);
+  width: 100%;
+}
+
+.about-bottom-links {
+  margin-top: auto;
+  padding-top: clamp(10px, 3dvh, 20px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+body.page footer .about-creature {
+  display: block;
+  width: var(--page-width, 86%);
+  max-width: var(--page-max, 420px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  border-radius: 10px;
+  cursor: zoom-in;
+}
+
+body.about-page .secret-color-btn {
+  margin: 0 auto 2px;
+}
+
+@media (min-width: 720px) {
+  table.about-info {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 340px) {
+  table.about-info {
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  table.about-info th,
+  table.about-info td {
+    padding: 5px 7px;
+  }
+
+  table.about-info th[scope="row"] {
+    width: 20%;
+  }
+
+  table.about-info tr.about-info-head td {
+    padding: 7px 8px;
+  }
+
+  .about-email {
+    min-height: 50px;
+    padding: 10px 12px;
+  }
+}
+
+/* Short screens (e.g. phones in landscape): tighten so it still fits. */
+@media (max-height: 500px) {
+  .about-info-wrap {
+    margin-top: 8px;
+  }
+
+  table.about-info {
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+
+  table.about-info th,
+  table.about-info td {
+    padding: 5px 8px;
+  }
+
+  .about-email {
+    min-height: 50px;
+    padding: 10px 18px;
+  }
+
+  body.about-page footer {
+    max-height: none;
+    padding-top: 0;
+  }
+}

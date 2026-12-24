@@ -6,7 +6,6 @@
   width: 100%;
   height: 100%;
   z-index: 0;
-  pointer-events: auto;
   background-color: transparent;
 }
 
@@ -15,41 +14,6 @@ h3,
 .music-wrapper {
   position: relative;
   z-index: 1;
-}
-
-/* let clicks pass through empty areas to the visualizer */
-header,
-h3,
-.music-wrapper {
-  pointer-events: none;
-}
-
-header a,
-header button,
-.music-wrapper .track,
-.music-wrapper .track *,
-.search-bar,
-.search-bar * {
-  pointer-events: auto;
-}
-
-/* let clicks on gaps between tracks pass through to the visualizer */
-.track-list {
-  pointer-events: none;
-}
-
-.player-bar {
-  pointer-events: none;
-}
-
-.player-bar-inner,
-.player-bar-inner * {
-  pointer-events: auto;
-}
-
-body.ui-hidden .music-wrapper,
-body.ui-hidden h3 {
-  display: none !important;
 }
 
 /* MUSIC LAYOUT */
@@ -89,7 +53,6 @@ body.ui-hidden h3 {
   font-family: Helvetica, sans-serif;
   font-size: small;
   box-sizing: border-box;
-  outline: none;
   touch-action: manipulation;
 }
 
@@ -107,19 +70,35 @@ body.ui-hidden h3 {
 }
 
 .sort-btn {
+  margin: 0;
   background-color: var(--bg);
   border: 1px solid var(--border);
   color: var(--text-muted);
   font-size: small;
+  font-family: Helvetica, sans-serif;
+  line-height: 1;
   padding: 4px 10px;
   border-radius: 6px;
   cursor: pointer;
-  font-family: Helvetica, sans-serif;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.sort-btn:active {
+  border-color: var(--text);
+  color: var(--text);
 }
 
 .sort-btn.active {
   color: var(--text);
   border-color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sort-btn:hover {
+    border-color: var(--text);
+    color: var(--text);
+    background-color: var(--bg);
+  }
 }
 
 .track {
@@ -136,6 +115,10 @@ body.ui-hidden h3 {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.track[hidden] {
+  display: none;
 }
 
 .track:active {
@@ -188,6 +171,7 @@ body.ui-hidden h3 {
 
 .play-trigger,
 .action-btn {
+  margin: 0;
   background: none;
   border: none;
   box-shadow: none;
@@ -206,12 +190,18 @@ body.ui-hidden h3 {
   text-decoration: none;
   font-family: Helvetica, sans-serif;
   font-variant-emoji: emoji;
-  outline: none;
   box-sizing: border-box;
   vertical-align: middle;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+.action-btn .icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  vertical-align: 0;
 }
 
 .play-trigger:active,
@@ -300,7 +290,6 @@ body.ui-hidden h3 {
   height: 4px;
   background: var(--border-subtle);
   border-radius: 2px;
-  outline: none;
   cursor: pointer;
 }
 
@@ -324,6 +313,7 @@ body.ui-hidden h3 {
 }
 
 .ctrl-btn {
+  margin: 0;
   background: none;
   border: none;
   box-shadow: none;
@@ -331,7 +321,6 @@ body.ui-hidden h3 {
   appearance: none;
   color: var(--text);
   font-size: var(--ctrl-icon);
-  margin: 0;
   padding: 0 4px;
   height: var(--ctrl-size);
   min-width: var(--ctrl-size);
@@ -343,7 +332,6 @@ body.ui-hidden h3 {
   font-family: Helvetica, sans-serif;
   font-variant-emoji: emoji;
   transition: none;
-  outline: none;
   box-sizing: border-box;
   vertical-align: middle;
 }
@@ -360,36 +348,11 @@ body.ui-hidden h3 {
   }
 }
 
-.svg-sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-.icon {
-  display: block;
-  width: 1em;
-  height: 1em;
-  flex: none;
-  pointer-events: none;
-}
-
 .ctrl-btn .icon {
+  display: block;
   width: var(--ctrl-icon);
   height: var(--ctrl-icon);
-}
-
-.action-btn .icon {
-  width: 20px;
-  height: 20px;
-}
-
-.heading-icon {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  vertical-align: -4px;
+  vertical-align: 0;
 }
 
 .volume-wrap {
@@ -428,7 +391,6 @@ body.ui-hidden h3 {
   height: 96px;
   background: var(--border-subtle);
   border-radius: 3px;
-  outline: none;
   cursor: pointer;
 }
 
@@ -661,8 +623,19 @@ body.ui-hidden h3 {
   box-sizing: border-box;
 }
 
-body.ui-hidden.show-np .now-playing-label {
+.now-playing-label.dragging {
+  cursor: grabbing;
+}
+
+body[data-ui="label"] .now-playing-label {
   display: flex;
+}
+
+body[data-ui="label"] .music-wrapper,
+body[data-ui="blank"] .music-wrapper,
+body[data-ui="label"] > h3,
+body[data-ui="blank"] > h3 {
+  display: none;
 }
 
 .np-info {
@@ -684,47 +657,4 @@ body.ui-hidden.show-np .now-playing-label {
 .np-meta {
   font-size: 0.8em;
   color: var(--text-subtle);
-}
-
-* {
-  outline: none !important;
-}
-
-button.ctrl-btn,
-button.ctrl-btn:focus {
-  border: none !important;
-  box-shadow: none !important;
-  background: none;
-}
-
-button.ctrl-btn:active {
-  border: none !important;
-  box-shadow: none !important;
-  background-color: var(--text);
-  color: var(--bg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  button.ctrl-btn:hover {
-    border: none !important;
-    box-shadow: none !important;
-    background-color: var(--text);
-    color: var(--bg);
-  }
-}
-
-button.sort-btn,
-button.sort-btn:hover,
-button.sort-btn:focus,
-button.sort-btn:active {
-  border: 1px solid var(--border) !important;
-  box-shadow: none !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  button.sort-btn:hover {
-    border-color: var(--text) !important;
-    color: var(--text);
-    background-color: var(--bg);
-  }
 }

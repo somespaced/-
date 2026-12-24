@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Single source of truth for the site cache-busting version.
 
-The version lives in one place: CACHE = 'somespace-vN' in sw.js. Every `?v=N`
-query string in the HTML, service worker asset list and README is kept in sync
-with it.
+The version lives in one place: CACHE = 'somespace-vN' in sw.js. Every local
+asset `?v=N` query string in the HTML, the service worker asset list and README
+is kept in sync with it. External URLs are never rewritten or checked.
 
 Run from the site root:
 
@@ -23,7 +23,12 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent
 SW = SITE / "sw.js"
 CACHE_RE = re.compile(r"somespace-v(\d+)")
-QUERY_RE = re.compile(r"\?v=(\d+)")
+# Match a complete URL-ish token so we can tell local assets from external URLs.
+URL_QUERY_RE = re.compile(
+    r"(?P<prefix>[^\s\"'<>()]+)\?v=(?P<version>\d+)"
+)
+SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+PROTOCOL_RELATIVE_RE = re.compile(r"^//")
 
 TEXT_SUFFIXES = {".html", ".js", ".md"}
 
@@ -41,21 +46,48 @@ def read() -> int:
     return int(match.group(1))
 
 
+def _is_external(prefix: str) -> bool:
+    token = prefix.lstrip("`'\"([{*_")
+    return (
+        SCHEME_RE.match(token) is not None
+        or PROTOCOL_RELATIVE_RE.match(token) is not None
+        or "://" in token
+    )
+
+
+def _local_matches(text: str):
+    """Yield (match, version) for local asset `?v=N` occurrences only."""
+    for match in URL_QUERY_RE.finditer(text):
+        # Markdown/code punctuation can sit right before a bare `?v=N`.
+        if _is_external(match.group("prefix")):
+            continue
+        yield match, int(match.group("version"))
+
+
 def found_versions() -> dict[Path, set[int]]:
     out: dict[Path, set[int]] = {}
     for path in versioned_files():
         text = path.read_text(encoding="utf-8")
-        versions = {int(n) for n in QUERY_RE.findall(text)}
+        versions = {version for _, version in _local_matches(text)}
         versions |= {int(n) for n in CACHE_RE.findall(text)}
         if versions:
             out[path] = versions
     return out
 
 
+def _replace_local_versions(text: str, version: int) -> str:
+    def replace(match: re.Match[str]) -> str:
+        if _is_external(match.group("prefix")):
+            return match.group(0)
+        return f"{match.group('prefix')}?v={version}"
+
+    return URL_QUERY_RE.sub(replace, text)
+
+
 def write_version(version: int) -> None:
     for path in versioned_files():
         text = path.read_text(encoding="utf-8")
-        updated = QUERY_RE.sub(f"?v={version}", text)
+        updated = _replace_local_versions(text, version)
         updated = CACHE_RE.sub(f"somespace-v{version}", updated)
         if updated != text:
             path.write_text(updated, encoding="utf-8")

@@ -1,0 +1,159 @@
+/* Resources page table and mobile cards. */
+
+.res-wrap {
+  width: var(--page-width, 86%);
+  max-width: var(--page-max, 420px);
+  margin: 4px auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+table.res {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: small;
+}
+table.res th,
+table.res td {
+  border: 1px solid var(--border);
+  padding: 4px 6px;
+  vertical-align: top;
+  text-align: left;
+}
+table.res th {
+  color: var(--text);
+  font-family: "Heavyass";
+  background-color: var(--bg-elevated);
+}
+table.res td a {
+  color: var(--accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+table.res tr.section td {
+  color: var(--text);
+  font-family: "Heavyass";
+  font-size: 0.95em;
+  background-color: var(--bg-elevated);
+  text-align: left;
+}
+table.res .chk {
+  text-align: center;
+  white-space: nowrap;
+}
+.legend {
+  width: var(--page-width, 86%);
+  max-width: var(--page-max, 420px);
+  margin: 4px auto;
+  font-size: x-small;
+  color: var(--text-subtle);
+  text-align: left;
+}
+
+/* On phones the table becomes a list of readable cards instead of a
+   horizontally scrolling grid. Desktop keeps the table layout. */
+@media (max-width: 719.98px) {
+  .res-wrap {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  table.res,
+  table.res tbody,
+  table.res tr,
+  table.res td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  table.res thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  table.res tr:not(.section) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: var(--bg-elevated);
+  }
+  table.res tr.section {
+    display: block;
+    margin: 16px 0 6px;
+  }
+  table.res tr.section:first-child {
+    margin-top: 4px;
+  }
+  table.res tr.section td {
+    display: block;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    font-size: small;
+  }
+  table.res tr:not(.section) td {
+    display: block;
+    width: auto;
+    border: 0;
+    padding: 0;
+  }
+  table.res tr:not(.section) td:first-child {
+    flex: 1 0 100%;
+    padding-bottom: 6px;
+  }
+  table.res tr:not(.section) td:first-child a {
+    display: inline-block;
+    padding: 2px 0;
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1.25;
+  }
+  table.res tr:not(.section) td.chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background-color: var(--bg-elevated);
+    color: var(--text-muted);
+    font-size: x-small;
+    line-height: 1;
+    text-align: left;
+  }
+  table.res tr:not(.section) td.chk::before {
+    color: var(--text-subtle);
+    content: attr(data-label);
+  }
+  table.res tr:not(.section) td.chk .icon {
+    width: 14px;
+    height: 14px;
+    vertical-align: 0;
+  }
+  table.res tr:not(.section) td:last-child {
+    flex: 1 0 100%;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: small;
+    line-height: 1.35;
+    color: var(--text-muted);
+  }
+  .legend {
+    font-size: small;
+    line-height: 1.4;
+  }
+}

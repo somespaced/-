@@ -30,9 +30,12 @@ signup form.
   palette, with a toggle button and saved preference.
 - **Colored header wordmark**: the letters of `space` get a fresh random color
   on each load, and the music and about pages can cycle or switch palettes.
-- **Music player and visualizer**: search, sort, play/pause, skip, volume, and
-  a spectrum/waveform canvas behind the player.
-- **Image lightbox** on gallery pages.
+- **Music player and visualizer**: search, sort, play/pause, skip, volume,
+  playback speed, palette switching, UI modes, and a spectrum/waveform canvas
+  behind the player.
+- **Accessible image lightbox** on gallery pages: keyboard-openable thumbnails,
+  dialog semantics, focus trapping/restoration, background inerting, and
+  meaningful alt text on the zoomed image.
 - **Installable offline app**: web manifest, service worker cache, and
   cache-busting versioning.
 
@@ -57,16 +60,31 @@ the files as-is.
 
 ## Project structure
 
-- `CSS/style.css` — shared page layout, typography, header, buttons, lightbox.
-- `CSS/music.css` — music page layout and player styles.
+- `CSS/style.css` — shared theme tokens, layout, typography, header, button
+  links, focus styles, and lightbox.
+- `CSS/home.css`, `CSS/about.css`, `CSS/resources.css`, `CSS/email.css`,
+  `CSS/faq.css`, `CSS/rules.css`, `CSS/404.css` — page-specific styles.
+- `CSS/music.css` — music page layout, player, popovers, UI modes, and label.
 - `CSS/email-vendor.css` — MailerLite signup-form styles.
 - `JS/theme.js` — dark/light theme init, persistence, and toggle button.
-- `JS/palette.js` — palette registry and header word colors.
+- `JS/palette.js` — palette registry, header word colors, and theme-aware
+  palette resolution.
 - `JS/site.js` — appends the current year to the wordmark and registers the
   service worker.
-- `JS/lightbox.js` — shared image zoom overlay (`data-lightbox`).
+- `JS/lightbox.js` — shared image zoom dialog (`data-lightbox`; add
+  `data-lightbox-enhanced` for wheel/swipe/arrow navigation).
+- `JS/about.js` — about page secret rainbow/cycle button.
+- `JS/email.js` — MailerLite signup success redirect handler.
 - `JS/music/visualizer.js` — spectrum/waveform renderer.
-- `JS/music/player.js` — track list, audio player, and page controls.
+- `JS/music/audio-engine.js` — Web Audio analyser graph and RMS gain
+  normalization cache.
+- `JS/music/track-list.js` — track data, rendering, search, and sorting.
+- `JS/music/popover.js` — volume/more/speed popover manager.
+- `JS/music/now-playing-label.js` — draggable now-playing label with viewport
+  clamping and saved position.
+- `JS/music/player-controls.js` — player controls, media session handlers, and
+  keyboard shortcuts.
+- `JS/music/player.js` — music page wiring between the modules.
 - `Media/` — audio tracks and images.
 - `Fonts/` — self-hosted Heavitas webfont.
 - `tools/site_version.py` — keeps the service-worker cache version in sync.
@@ -81,16 +99,17 @@ background) and light mode (`#FFFCF0` paper background). Color tokens live in
 `html[data-theme="light"]` (light). Use the tokens (`--bg`, `--bg-elevated`,
 `--bg-raised`, `--bg-hover`, `--text`, `--text-muted`, `--text-subtle`,
 `--text-faint`, `--border`, `--border-subtle`, `--accent`, `--danger`) instead
-of hard-coded colors.
+of hard-coded colors. `--morph-duration: 450ms` is the shared color-transition
+duration used by both the page theme fade and the music visualizer palette
+morph.
 
 `JS/theme.js` loads synchronously in `<head>` before `JS/palette.js`, writes
 `data-theme` to `<html>` before first paint, updates `<meta name="theme-color">`,
 and injects the toggle button at the top-right of the page header (or a fixed
 top-right one on pages without a header). The chosen theme is stored in
 `localStorage` under `somespace_theme`; without a saved choice the site follows
-`prefers-color-scheme` (dark fallback). Switching themes fades page colors over
-450ms with the same ease-out curve as the music visualizer's palette fade
-(`SPEC_MORPH_MS` in `JS/music/visualizer.js`).
+`prefers-color-scheme` (dark fallback). Theme changes dispatch
+`somespacethemachange` only when the theme actually changes.
 
 ```js
 somespaceTheme.get();          // "dark" or "light"
@@ -110,7 +129,9 @@ page and every reload starts clean.
 
 The music page's palette button and the about page's rainbow button are
 **page-local**: they only change the page they are on, and leaving the page
-resets the word to the random-on-reload default.
+resets the word to the random-on-reload default. Light-theme visibility is
+resolved from each palette's raw hex colors without changing the stored source
+colors.
 
 ### Add a palette
 
@@ -126,8 +147,9 @@ the script:
 </script>
 ```
 
-`register` options: `{ activate: true }` switches to it immediately,
-`{ order: false }` keeps it out of the normal palette cycle.
+Colors must be valid hex strings (`#rgb` or `#rrggbb`). `register` options:
+`{ activate: true }` switches to it immediately, `{ order: false }` keeps it
+out of the normal palette cycle.
 
 ### Control it from a page
 
@@ -138,11 +160,29 @@ somespacePalette.setMode("cycle");  // random color cycling, this page only
 somespacePalette.setMode("load");   // back to random-on-reload
 somespacePalette.toggleCycle();     // cycling on/off, this page only
 somespacePalette.mode();            // "load", "fixed", or "cycle"
-somespacePalette.onChange(fn);      // notified on changes
+somespacePalette.state();           // name/index/mode/theme/colors/resolved
+somespacePalette.colors();          // raw colors of the selected palette
+somespacePalette.displayColors();   // currently visible CSS colors
+somespacePalette.resolve(name);     // theme-aware stops, css colors, swatch
+somespacePalette.cycleColor();      // one random color for the current theme
+somespacePalette.onChange(fn);      // notified on palette and theme changes
 ```
 
-The secret `◍` button in the about page footer toggles random color cycling for
-that page.
+`onChange` is a single notification stream that also fires when the theme
+changes, so swatches and the visualizer stay in sync. The secret `◍` button in
+the about page footer toggles random color cycling for that page.
+
+## Music page
+
+Tracks are defined in `JS/music/track-list.js` (`title`, `meta`, `file`) and
+rendered into `#trackList`. The visualizer/audio graph lives in
+`JS/music/visualizer.js` and `JS/music/audio-engine.js`; playback gain
+normalization is cached in a single `somespace_gain_cache` localStorage entry.
+
+The player bar has three body UI modes set with `data-ui="full" | "label" |
+"blank"` (the More menu's eye button or `H` cycles them). Keyboard shortcuts
+outside form controls: Space play/pause, arrows seek/volume, `M` mute, `N`/`P`
+next/previous, `V` visualizer mode, `H` UI mode.
 
 ## Layout widths
 
@@ -154,8 +194,9 @@ and the email form matches the same column width.
 
 ## Cache busting
 
-`CACHE = 'somespace-v25'` in `sw.js` is the single source of truth. Every
-`?v=25` in the HTML and the precache list is kept in sync with it:
+`CACHE = 'somespace-v29'` in `sw.js` is the single source of truth. Every local
+asset `?v=29` query string in the HTML, the service worker precache list, and
+this README is kept in sync with it. External URLs are left untouched:
 
 ```sh
 python tools/site_version.py --bump    # bump sw.js, HTML and README together

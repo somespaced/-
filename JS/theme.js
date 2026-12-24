@@ -11,8 +11,6 @@
 
   var STORAGE_KEY = 'somespace_theme';
   var THEME_COLOR = { dark: '#100F0F', light: '#FFFCF0' };
-  // Same duration as the visualizer palette fade (SPEC_MORPH_MS).
-  var TRANSITION_MS = 450;
   var root = document.documentElement;
   var transitionTimer = null;
   var media = window.matchMedia
@@ -29,6 +27,15 @@
     '<svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">' +
     '<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>' +
     '</svg>';
+
+  /* Duration comes from the shared CSS token so the page fade, visualizer
+     morph, and transition cleanup always agree. */
+  function morphMs() {
+    var value = parseFloat(
+      getComputedStyle(root).getPropertyValue('--morph-duration')
+    );
+    return value > 0 ? value : 450;
+  }
 
   function stored() {
     try {
@@ -71,12 +78,13 @@
     transitionTimer = setTimeout(function () {
       root.classList.remove('theme-transition');
       transitionTimer = null;
-    }, TRANSITION_MS + 50);
+    }, morphMs() + 50);
   }
 
-  function apply(theme, persist) {
+  function apply(theme, persist, initial) {
     var next = theme === 'light' ? 'light' : 'dark';
-    if (root.getAttribute('data-theme') !== next) startTransition();
+    var changed = root.getAttribute('data-theme') !== next;
+    if (changed && !initial) startTransition();
     root.setAttribute('data-theme', next);
     updateMeta(next);
     if (persist) {
@@ -85,13 +93,15 @@
       } catch (e) {}
     }
     updateToggle(next);
-    document.dispatchEvent(
-      new CustomEvent('somespacethemachange', { detail: { theme: next } })
-    );
+    if (changed && !initial) {
+      document.dispatchEvent(
+        new CustomEvent('somespacethemachange', { detail: { theme: next } })
+      );
+    }
   }
 
   function toggle() {
-    apply(currentTheme() === 'dark' ? 'light' : 'dark', true);
+    apply(currentTheme() === 'dark' ? 'light' : 'dark', true, false);
   }
 
   function injectToggle() {
@@ -112,11 +122,11 @@
     updateToggle(currentTheme());
   }
 
-  apply(stored() || systemTheme(), false);
+  apply(stored() || systemTheme(), false, true);
 
   if (media) {
     var onSystemChange = function () {
-      if (!stored()) apply(systemTheme(), false);
+      if (!stored()) apply(systemTheme(), false, false);
     };
     if (typeof media.addEventListener === 'function') {
       media.addEventListener('change', onSystemChange);
@@ -138,7 +148,7 @@
   window.somespaceTheme = {
     get: currentTheme,
     set: function (theme) {
-      apply(theme, true);
+      apply(theme, true, false);
     },
     toggle: toggle
   };

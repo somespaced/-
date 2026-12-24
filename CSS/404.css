@@ -1,0 +1,31 @@
+/* Not-found page. */
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Helvetica", sans-serif;
+  text-align: center;
+  margin: 0 10%;
+}
+
+body h2 {
+  font-family: "Heavyass";
+}
+
+body img {
+  width: 350px;
+  max-width: 100%;
+  align-self: center;
+}
+
+footer {
+  color: var(--text-subtle);
+  font-size: medium;
+  font-family: Helvetica, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+@media screen and (min-width: 900px) {
+  body {
+    margin: 0 30%;
+  }
+}
