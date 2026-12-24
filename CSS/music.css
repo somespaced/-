@@ -5,18 +5,20 @@
   left: 0;
   width: 100%;
   height: 100%;
-  /* Draw above the player bar area while staying behind page content and
-     controls, so the full spectrogram remains visible. */
-  z-index: 5;
-  pointer-events: none;
+  z-index: 0;
   background-color: transparent;
+}
+
+/* Keep the visualizer rendered in the area above the player bar. */
+body.player-bar-open .bg-visualizer {
+  height: calc(100% - var(--player-bar-height, 0px));
 }
 
 header,
 h3,
 .music-wrapper {
   position: relative;
-  z-index: 20;
+  z-index: 1;
 }
 
 /* MUSIC LAYOUT */
@@ -48,11 +50,11 @@ h3,
 
 .search-bar input {
   width: 100%;
-  padding: 6px 10px;
-  background-color: var(--bg);
+  padding: 8px 12px;
+  background-color: var(--bg-elevated);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
   font-family: Helvetica, sans-serif;
   font-size: small;
   box-sizing: border-box;
@@ -68,30 +70,32 @@ h3,
 
 .sort-buttons {
   display: flex;
-  gap: 6px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .sort-btn {
   margin: 0;
-  background-color: var(--bg);
-  border: 1px solid var(--border);
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--border);
   color: var(--text-muted);
   font-size: small;
   font-family: Helvetica, sans-serif;
   line-height: 1;
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .sort-btn:active {
+  background-color: var(--bg-hover);
   border-color: var(--text);
   color: var(--text);
 }
 
 .sort-btn.active {
+  background-color: var(--bg-raised);
   color: var(--text);
   border-color: var(--text);
 }
@@ -100,7 +104,7 @@ h3,
   .sort-btn:hover {
     border-color: var(--text);
     color: var(--text);
-    background-color: var(--bg);
+    background-color: var(--bg-raised);
   }
 }
 
@@ -180,7 +184,7 @@ h3,
   box-shadow: none;
   -webkit-appearance: none;
   appearance: none;
-  color: var(--text);
+  color: var(--text-muted);
   font-size: 20px;
   padding: 0 4px;
   height: 28px;
@@ -198,6 +202,7 @@ h3,
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .action-btn .icon {
@@ -211,17 +216,22 @@ h3,
   display: none;
 }
 
+.track.active .play-trigger,
+.track.active .action-btn {
+  color: var(--text);
+}
+
 .play-trigger:active,
 .action-btn:active {
-  background-color: var(--text);
-  color: var(--bg);
+  background-color: var(--bg-hover);
+  color: var(--text);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .play-trigger:hover,
   .action-btn:hover {
-    background-color: var(--text);
-    color: var(--bg);
+    background-color: var(--bg-raised);
+    color: var(--text);
   }
 }
 
@@ -231,13 +241,11 @@ h3,
   bottom: 0;
   left: 0;
   right: 0;
-  /* Body background keeps this area solid; transparency lets the visualizer
-     show through while the controls remain above it. */
-  background-color: transparent;
+  background-color: var(--bg);
   padding: 8px env(safe-area-inset-right, 0px)
     calc(8px + env(safe-area-inset-bottom, 0px))
     env(safe-area-inset-left, 0px);
-  z-index: 30;
+  z-index: 10;
   display: none;
 }
 
@@ -346,14 +354,14 @@ h3,
 }
 
 .ctrl-btn:active {
-  background-color: var(--text);
-  color: var(--bg);
+  background-color: var(--bg-hover);
+  color: var(--text);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ctrl-btn:hover {
-    background-color: var(--text);
-    color: var(--bg);
+    background-color: var(--bg-raised);
+    color: var(--text);
   }
 }
 
@@ -493,8 +501,8 @@ h3,
 }
 
 .extra-btn[aria-pressed="true"] {
-  background-color: var(--text);
-  color: var(--bg);
+  background-color: var(--bg-hover);
+  color: var(--text);
 }
 
 .extra-popup .palette-btn {
@@ -531,8 +539,8 @@ h3,
 }
 
 .speed-control.open .speed-btn {
-  background-color: var(--text);
-  color: var(--bg);
+  background-color: var(--bg-hover);
+  color: var(--text);
 }
 
 .speed-popup {
@@ -593,23 +601,15 @@ h3,
 @media (hover: hover) and (pointer: fine) {
   .speed-option:hover {
     border: none;
-    background-color: var(--text);
-    color: var(--bg);
-  }
-
-  .speed-option[aria-checked="true"]:hover::before {
-    background: var(--bg);
+    background-color: var(--bg-raised);
+    color: var(--text);
   }
 }
 
 .speed-option:focus-visible {
   border: none;
-  background-color: var(--text);
-  color: var(--bg);
-}
-
-.speed-option[aria-checked="true"]:focus-visible::before {
-  background: var(--bg);
+  background-color: var(--bg-raised);
+  color: var(--text);
 }
 
 .now-playing-label {

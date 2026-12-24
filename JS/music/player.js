@@ -97,6 +97,8 @@
     trackList.setActive(track);
     currentTrack = track;
     playerBar.classList.add('visible');
+    syncVisualizerBounds();
+    viz.resize();
 
     document.title = track.title + ' — somespace';
     viz.resetTransition();
@@ -323,13 +325,30 @@
   controls.updateUI();
   syncUiToggle();
 
+  function syncVisualizerBounds() {
+    const open = playerBar.classList.contains('visible');
+    document.body.classList.toggle('player-bar-open', open);
+    if (open) {
+      const height = Math.round(playerBar.getBoundingClientRect().height);
+      document.body.style.setProperty('--player-bar-height', height + 'px');
+    } else {
+      document.body.style.removeProperty('--player-bar-height');
+    }
+  }
+
   // resize / orientation: rebuild the visualizer once the drag settles
   let visualizerResizeTimer = 0;
   window.addEventListener('resize', function () {
     if (visualizerResizeTimer) clearTimeout(visualizerResizeTimer);
-    visualizerResizeTimer = setTimeout(function () { viz.resize(); }, 120);
+    visualizerResizeTimer = setTimeout(function () {
+      syncVisualizerBounds();
+      viz.resize();
+    }, 120);
   });
   window.addEventListener('orientationchange', function () {
-    setTimeout(function () { viz.resize(); }, 250);
+    setTimeout(function () {
+      syncVisualizerBounds();
+      viz.resize();
+    }, 250);
   });
 })();

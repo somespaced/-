@@ -196,8 +196,8 @@ and the email form matches the same column width.
 
 ## Cache busting
 
-`CACHE = 'somespace-v36'` in `sw.js` is the single source of truth. Every local
-asset `?v=36` query string in the HTML, the service worker precache list, and
+`CACHE = 'somespace-v38'` in `sw.js` is the single source of truth. Every local
+asset `?v=38` query string in the HTML, the service worker precache list, and
 this README is kept in sync with it. External URLs are left untouched:
 
 ```sh
