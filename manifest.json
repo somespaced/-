@@ -8,14 +8,19 @@
   "theme_color": "#100f0f",
   "icons": [
     {
-      "src": "Media/Images/Square44x44Logo.targetsize-32.webp",
+      "src": "Media/Images/favicon-32x32.png",
       "sizes": "32x32",
-      "type": "image/webp"
+      "type": "image/png"
     },
     {
-      "src": "Media/Images/somespacevisor.webp",
+      "src": "Media/Images/creature-icon-192.png",
       "sizes": "192x192",
-      "type": "image/webp"
+      "type": "image/png"
+    },
+    {
+      "src": "Media/Images/creature-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }

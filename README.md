@@ -92,8 +92,8 @@ and the email form matches the same column width.
 
 ### Cache busting
 
-`CACHE = 'somespace-v22'` in `sw.js` is the single source of truth. Every
-`?v=22` in the HTML and the precache list is kept in sync with it:
+`CACHE = 'somespace-v24'` in `sw.js` is the single source of truth. Every
+`?v=24` in the HTML and the precache list is kept in sync with it:
 
 ```sh
 python tools/site_version.py --bump    # bump sw.js, HTML and README together

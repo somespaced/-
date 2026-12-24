@@ -1,17 +1,22 @@
-const CACHE = 'somespace-v22';
+const CACHE = 'somespace-v24';
 const ASSETS = [
   '/',
-  '/CSS/style.css?v=22',
-  '/CSS/music.css?v=22',
-  '/JS/theme.js?v=22',
-  '/JS/palette.js?v=22',
-  '/JS/site.js?v=22',
-  '/JS/lightbox.js?v=22',
-  '/JS/music/visualizer.js?v=22',
-  '/JS/music/player.js?v=22',
+  '/CSS/style.css?v=24',
+  '/CSS/music.css?v=24',
+  '/JS/theme.js?v=24',
+  '/JS/palette.js?v=24',
+  '/JS/site.js?v=24',
+  '/JS/lightbox.js?v=24',
+  '/JS/music/visualizer.js?v=24',
+  '/JS/music/player.js?v=24',
   '/manifest.json',
   '/Fonts/Heavitas.woff2',
-  '/Media/Images/Square44x44Logo.targetsize-32.webp'
+  '/favicon.ico',
+  '/Media/Images/favicon-16x16.png',
+  '/Media/Images/favicon-32x32.png',
+  '/Media/Images/apple-touch-icon.png',
+  '/Media/Images/creature-icon-192.png',
+  '/Media/Images/creature-icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
