@@ -1,31 +1,4 @@
-/* Palette engine for the header word "space".
- *
- * Loads synchronously in <head> so the colors are written to <html> before the
- * first paint. The default is the original "reload" behavior: a random color
- * is picked each time a page loads (the generateRandomColor idea by Otto
- * Benson). Nothing is persisted, so every page starts fresh.
- *
- * Controls are page-local. The music page's palette button only changes that
- * page, and the about page's rainbow button only changes that page.
- * Hex colors are nudged for contrast against the active light/dark theme.
- *
- * Adding a palette (site-wide registry):
- *   - Add an entry to PALETTES below, and add its name to ORDER if the music
- *     page's palette button should include it.
- *   - Or from any page, after this script:
- *       somespacePalette.register("ocean", ["#001f3f", "#0074d9", "#39cccc",
- *                                          "#7fdbff", "#b10dc9"]);
- *     Pass { activate: true } to switch to it immediately, or { order: false }
- *     to keep it out of the normal cycle.
- *
- * Controlling the word from any page:
- *   somespacePalette.set("ocean")       // fixed palette, this page only
- *   somespacePalette.next()             // next palette in ORDER, this page only
- *   somespacePalette.setMode("cycle")   // random color cycling, this page only
- *   somespacePalette.setMode("load")    // back to random-on-reload
- *   somespacePalette.toggleCycle()      // cycling on/off, this page only
- *   somespacePalette.onChange(fn)       // notified on palette/mode changes
- */
+/* Palette engine for the header word "space". See README.md for the API. */
 (function () {
   'use strict';
 
@@ -197,11 +170,8 @@
       displayColors: lastApplied.slice()
     };
     for (var i = 0; i < listeners.length; i++) {
-      try { listeners[i](state); } catch (e) {}
+      listeners[i](state);
     }
-    try {
-      document.dispatchEvent(new CustomEvent("somespacepalettechange", { detail: state }));
-    } catch (e) {}
   }
 
   function setPalette(value) {
@@ -245,11 +215,6 @@
     return true;
   }
 
-  /* Kept for backwards compatibility with pages that called colorSpace(). */
-  function colorSpace(colors) {
-    applyColors(colors && colors.length ? colors : selectedColors());
-  }
-
   window.somespacePalette = {
     palettes: PALETTES,
     order: ORDER,
@@ -263,7 +228,6 @@
     setMode: setMode,
     toggleCycle: toggleCycle,
     register: register,
-    colorSpace: colorSpace,
     hexToRgb: hexToRgb,
     onChange: function (fn) {
       if (typeof fn !== "function") return function () {};

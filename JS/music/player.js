@@ -49,7 +49,7 @@
   const paletteApi = window.somespacePalette;
   const palettes = paletteApi.palettes;
   const paletteOrder = paletteApi.order;
-  let paletteIndex = typeof paletteApi.index === 'function' ? paletteApi.index() : 0;
+  let paletteIndex = paletteApi.index();
 
   function currentPaletteName() {
     return paletteOrder[paletteIndex] || paletteOrder[0];
@@ -176,7 +176,6 @@
     const stillCurrent = function () {
       return currentTrack && currentTrack.dataset.src === src;
     };
-    // cached?
     if (gainCache[src] != null && isFinite(gainCache[src])) {
       gainNode.gain.setTargetAtTime(gainCache[src], audioCtx.currentTime, 0.05);
       return;
@@ -202,9 +201,7 @@
         }
       }
       const rms = cnt ? Math.sqrt(sum / cnt) : 0;
-      let gain = rms > 0 ? (GAIN_TARGET / rms) : 1;
-      // clamp
-      gain = Math.max(0.4, Math.min(2.5, gain));
+      const gain = Math.max(0.4, Math.min(2.5, rms > 0 ? GAIN_TARGET / rms : 1));
       gainCache[src] = gain;
       try { localStorage.setItem('somespace_gain_' + src, String(gain)); } catch (e) {}
       gainNode.gain.setTargetAtTime(gain, audioCtx.currentTime, 0.05);
@@ -233,7 +230,7 @@
     player.src = src;
     player.setAttribute('playsinline', '');
     player.setAttribute('webkit-playsinline', '');
-    try { player.load(); } catch (e) {}
+    player.load();
     player.playbackRate = playbackSpeed;
 
     if ('mediaSession' in navigator) {
@@ -307,9 +304,7 @@
   function rebuildPlaybackOrder() {
     const list = document.getElementById('trackList');
     playbackOrder = Array.from(list.querySelectorAll('.track')).filter(t => t.style.display !== 'none');
-    if (currentTrack && playbackOrder.indexOf(currentTrack) < 0) {
-      currentTrackIndex = -1;
-    } else if (currentTrack) {
+    if (currentTrack) {
       currentTrackIndex = playbackOrder.indexOf(currentTrack);
     }
   }
@@ -338,7 +333,6 @@
       return sortDirs.date === 'asc' ? cmp : -cmp;
     });
     items.forEach(el => list.appendChild(el));
-    // update labels
     sortDateBtn.textContent = 'date ' + (sortKey === 'date' ? (sortDirs.date === 'desc' ? '\u2193' : '\u2191') : '');
     sortNameBtn.textContent = 'name ' + (sortKey === 'name' ? (sortDirs.name === 'desc' ? '\u2193' : '\u2191') : '');
     sortDateBtn.classList.toggle('active', sortKey === 'date');
@@ -359,7 +353,7 @@
     else sortKey = 'name';
     sortTracks();
   });
-  // default sort: date desc
+
   sortTracks();
 
   // restore saved label position
@@ -391,7 +385,7 @@
   }
 
   function refreshAfterPaletteChange() {
-    if (typeof paletteApi.index === 'function') paletteIndex = paletteApi.index();
+    paletteIndex = paletteApi.index();
     updatePaletteButton();
     if (viz.hasAnalyser() && viz.getMode() !== 'off') {
       viz.setPalette(currentPaletteName());
@@ -399,21 +393,14 @@
   }
 
   function cyclePalette() {
-    if (typeof paletteApi.next === 'function') {
-      paletteApi.next(); // page-local; onChange below refreshes the UI
-    } else {
-      paletteIndex = (paletteIndex + 1) % paletteOrder.length;
-      refreshAfterPaletteChange();
-    }
+    paletteApi.next(); // page-local; onChange below refreshes the UI
   }
 
   // Refresh this page after its own palette button changes the selection.
-  if (typeof paletteApi.onChange === 'function') {
-    paletteApi.onChange(function (state) {
-      if (state.mode !== 'fixed') return; // leave the visualizer alone while cycling
-      refreshAfterPaletteChange();
-    });
-  }
+  paletteApi.onChange(function (state) {
+    if (state.mode !== 'fixed') return; // leave the visualizer alone while cycling
+    refreshAfterPaletteChange();
+  });
 
   // Recolor the visualizer and swatch when the site switches dark/light.
   document.addEventListener('somespacethemachange', function () {
@@ -517,7 +504,6 @@
     let offsetX = 0;
     let offsetY = 0;
     npLabel.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.np-close')) return;
       dragging = true;
       const rect = npLabel.getBoundingClientRect();
       offsetX = e.clientX - rect.left;
@@ -549,15 +535,7 @@
     });
   }
 
-  // click on empty (non-interactive) areas only closes open popups
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('button, a, input, select, .track, .player-bar-inner, .more-wrap, .now-playing-label')) return;
-    // close extra popup when clicking outside
-    if (moreWrap) moreWrap.classList.remove('open');
-    if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
-  });
-
-  // close popup when clicking outside volume/more
+  // close popups when clicking outside them
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.volume-wrap')) {
       document.querySelectorAll('.volume-wrap.open').forEach(w => w.classList.remove('open'));

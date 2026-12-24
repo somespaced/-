@@ -8,15 +8,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>About — somespace</title>
-    <link rel="stylesheet" href="CSS/style.css?v=24" type="text/css" />
-    <script src="JS/theme.js?v=24"></script>
-    <script src="JS/palette.js?v=24"></script>
-    <script src="JS/site.js?v=24" defer></script>
-    <script src="JS/lightbox.js?v=24" defer></script>
-    <link rel="icon" href="favicon.ico?v=24" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="Media/Images/favicon-32x32.png?v=24" />
-    <link rel="icon" type="image/png" sizes="16x16" href="Media/Images/favicon-16x16.png?v=24" />
-    <link rel="apple-touch-icon" sizes="180x180" href="Media/Images/apple-touch-icon.png?v=24" />
+    <link rel="stylesheet" href="CSS/style.css?v=25" type="text/css" />
+    <script src="JS/theme.js?v=25"></script>
+    <script src="JS/palette.js?v=25"></script>
+    <script src="JS/site.js?v=25" defer></script>
+    <script src="JS/lightbox.js?v=25" defer></script>
+    <link rel="icon" href="favicon.ico?v=25" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="Media/Images/favicon-32x32.png?v=25" />
+    <link rel="icon" type="image/png" sizes="16x16" href="Media/Images/favicon-16x16.png?v=25" />
+    <link rel="apple-touch-icon" sizes="180x180" href="Media/Images/apple-touch-icon.png?v=25" />
     <style>
       body.about-page {
         min-height: 100vh;
@@ -380,32 +380,27 @@
   // secret: random color cycling for the header "space" word
   const cycleBtn = document.getElementById('spaceCycleBtn');
   const spacePalette = window.somespacePalette;
-  const cycleReady = spacePalette &&
-    typeof spacePalette.mode === 'function' &&
-    typeof spacePalette.toggleCycle === 'function';
-  if (cycleBtn && cycleReady) {
-    cycleBtn.style.display = '';
-    const cycleColor = () => {
-      const light = document.documentElement.getAttribute('data-theme') === 'light';
-      return 'hsl(' + Math.floor(Math.random() * 360) + ', 85%, ' +
-        (light ? 45 : 63) + '%)';
-    };
-    const syncCycle = () => {
-      const cycling = spacePalette.mode() === 'cycle';
-      cycleBtn.setAttribute('aria-pressed', String(cycling));
-      cycleBtn.title = cycling ? 'rainbow on' : 'rainbow off';
-      cycleBtn.style.color = cycling ? cycleColor() : '';
-    };
+
+  const cycleColor = () => {
+    const light = document.documentElement.getAttribute('data-theme') === 'light';
+    return 'hsl(' + Math.floor(Math.random() * 360) + ', 85%, ' +
+      (light ? 45 : 63) + '%)';
+  };
+  const syncCycle = () => {
+    const cycling = spacePalette.mode() === 'cycle';
+    cycleBtn.setAttribute('aria-pressed', String(cycling));
+    cycleBtn.title = cycling ? 'rainbow on' : 'rainbow off';
+    cycleBtn.style.color = cycling ? cycleColor() : '';
+  };
+
+  cycleBtn.style.display = '';
+  syncCycle();
+  cycleBtn.addEventListener('click', () => {
+    spacePalette.toggleCycle();
     syncCycle();
-    cycleBtn.addEventListener('click', () => {
-      spacePalette.toggleCycle();
-      syncCycle();
-    });
-    if (typeof spacePalette.onChange === 'function') {
-      spacePalette.onChange(syncCycle);
-    }
-    document.addEventListener('somespacethemachange', syncCycle);
-  }
+  });
+  spacePalette.onChange(syncCycle);
+  document.addEventListener('somespacethemachange', syncCycle);
 })();
 </script>
 

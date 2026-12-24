@@ -390,7 +390,7 @@
       const baseY = h / 2;
       bands.forEach((band) => {
         const data = new Uint8Array(bufferLength);
-        if (band.analyser) band.analyser.getByteTimeDomainData(data);
+        band.analyser.getByteTimeDomainData(data);
         visCtx.lineWidth = 2;
         visCtx.strokeStyle = band.color;
         visCtx.beginPath();

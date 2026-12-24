@@ -50,8 +50,6 @@
   function updateMeta(theme) {
     var color = document.querySelector('meta[name="theme-color"]');
     if (color) color.setAttribute('content', THEME_COLOR[theme]);
-    var scheme = document.querySelector('meta[name="color-scheme"]');
-    if (scheme) scheme.setAttribute('content', 'dark light');
   }
 
   function updateToggle(theme) {
@@ -87,11 +85,9 @@
       } catch (e) {}
     }
     updateToggle(next);
-    try {
-      document.dispatchEvent(
-        new CustomEvent('somespacethemachange', { detail: { theme: next } })
-      );
-    } catch (e) {}
+    document.dispatchEvent(
+      new CustomEvent('somespacethemachange', { detail: { theme: next } })
+    );
   }
 
   function toggle() {

@@ -258,22 +258,6 @@ body.ui-hidden h3 {
   --ctrl-icon: clamp(20px, 5.6vw, 24px);
 }
 
-.resize-handle {
-  z-index: 3;
-}
-
-.now-playing {
-  font-size: 0.85em;
-  color: var(--text);
-  font-weight: bold;
-  margin-bottom: 2px;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-
 .player-row {
   display: flex;
   align-items: center;
@@ -501,11 +485,6 @@ body.ui-hidden h3 {
   background-color: var(--border-subtle);
 }
 
-.label-toggle-btn {
-  font-family: "Heavyass", Helvetica, sans-serif;
-  font-size: 14px;
-}
-
 #visualToggleBtn {
   font-family: "Heavyass", Helvetica, sans-serif;
   font-size: var(--ctrl-icon);
@@ -705,20 +684,6 @@ body.ui-hidden.show-np .now-playing-label {
 .np-meta {
   font-size: 0.8em;
   color: var(--text-subtle);
-}
-
-.np-close,
-.np-close:hover,
-.np-close:focus,
-.np-close:active {
-  background: none;
-  border: none !important;
-  box-shadow: none !important;
-  color: var(--text-subtle);
-  font-size: 18px;
-  cursor: pointer;
-  padding: 0 4px;
-  line-height: 1;
 }
 
 * {
