@@ -5,7 +5,10 @@
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  /* Draw above the player bar area while staying behind page content and
+     controls, so the full spectrogram remains visible. */
+  z-index: 5;
+  pointer-events: none;
   background-color: transparent;
 }
 
@@ -13,7 +16,7 @@ header,
 h3,
 .music-wrapper {
   position: relative;
-  z-index: 1;
+  z-index: 20;
 }
 
 /* MUSIC LAYOUT */
@@ -228,11 +231,13 @@ h3,
   bottom: 0;
   left: 0;
   right: 0;
-  background-color: var(--bg);
+  /* Body background keeps this area solid; transparency lets the visualizer
+     show through while the controls remain above it. */
+  background-color: transparent;
   padding: 8px env(safe-area-inset-right, 0px)
     calc(8px + env(safe-area-inset-bottom, 0px))
     env(safe-area-inset-left, 0px);
-  z-index: 10;
+  z-index: 30;
   display: none;
 }
 

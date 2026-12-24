@@ -69,7 +69,7 @@ table.about-info tr.about-info-head .icon {
 
 table.about-info tr.about-info-role td {
   color: var(--text);
-  font-weight: 600;
+  font-weight: normal;
 }
 
 table.about-info th[scope="row"] {
